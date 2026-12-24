@@ -1,0 +1,13 @@
+node_modules/
+admin/pending/
+admin/packs/
+admin/data/backup/
+admin/.env
+admin/data/cloud-config.json
+admin/data/cloud-manifest.json
+miniprogram_npm/
+project.private.config.json
+.DS_Store
+*.log
+tools/cutout-tool/.work/
+tools/cutout-tool/output/
