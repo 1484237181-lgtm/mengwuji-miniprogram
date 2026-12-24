@@ -1,0 +1,26 @@
+.back-top {
+  position: fixed;
+  right: 28rpx;
+  z-index: 90;
+  width: 76rpx;
+  height: 76rpx;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.94);
+  border: 1rpx solid #E3D9CB;
+  box-shadow: 0 6rpx 20rpx rgba(74, 58, 45, 0.16);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.back-top-hover {
+  background: #F6F0E7;
+}
+
+.back-top-arrow {
+  width: 16rpx;
+  height: 16rpx;
+  border-left: 4rpx solid #5D4A3A;
+  border-top: 4rpx solid #5D4A3A;
+  transform: translateY(3rpx) rotate(45deg);
+}

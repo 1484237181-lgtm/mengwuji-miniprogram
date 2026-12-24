@@ -1,0 +1,56 @@
+{
+  "pages": [
+    "pages/catalog/index",
+    "pages/series-zone/index",
+    "pages/topic-series/index",
+    "pages/lottery-zone/index",
+    "pages/activity-zone/index",
+    "pages/goods-zone/index",
+    "pages/my-items/index",
+    "pages/my-item-edit/index",
+    "pages/collection/index",
+    "pages/profile/index",
+    "pages/item-detail/index",
+    "pages/series/index",
+    "pages/record-edit/index",
+    "pages/export/index",
+    "pages/settings/index",
+    "pages/legal/index",
+    "pages/admin/index"
+  ],
+  "window": {
+    "navigationBarBackgroundColor": "#FAF7F2",
+    "navigationBarTextStyle": "black",
+    "navigationBarTitleText": "萌物集",
+    "backgroundColor": "#FAF7F2",
+    "backgroundTextStyle": "dark"
+  },
+  "tabBar": {
+    "custom": true,
+    "color": "#A99B8C",
+    "selectedColor": "#4A3A2D",
+    "backgroundColor": "#FFFFFF",
+    "borderStyle": "white",
+    "list": [
+      {
+        "pagePath": "pages/catalog/index",
+        "text": "图鉴"
+      },
+      {
+        "pagePath": "pages/series-zone/index",
+        "text": "系列专区"
+      },
+      {
+        "pagePath": "pages/collection/index",
+        "text": "收藏"
+      },
+      {
+        "pagePath": "pages/profile/index",
+        "text": "我的"
+      }
+    ]
+  },
+  "style": "v2",
+  "sitemapLocation": "sitemap.json",
+  "lazyCodeLoading": "requiredComponents"
+}

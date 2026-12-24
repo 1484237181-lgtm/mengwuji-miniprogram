@@ -1,0 +1,152 @@
+/* pages/my-item-edit/index.wxss */
+.ci-page {
+  padding-bottom: 60rpx;
+}
+
+.ci-card {
+  padding: 22rpx;
+  border-radius: 24rpx;
+  background: #FFFFFF;
+  border: 1rpx solid #EFE7DC;
+  box-shadow: 0 2rpx 10rpx rgba(74, 58, 45, 0.035);
+}
+
+.ci-image-box {
+  height: 420rpx;
+  border-radius: 18rpx;
+  border: 1rpx solid #E6DDD1;
+  background: #F8F4EE;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ci-image {
+  width: 100%;
+  height: 100%;
+}
+
+.ci-image-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  color: #8B7C6D;
+}
+
+.ci-image-plus {
+  font-size: 60rpx;
+  line-height: 1;
+  color: #C0AD98;
+}
+
+.ci-image-label {
+  margin-top: 14rpx;
+  font-size: 28rpx;
+  font-weight: 600;
+  color: #3F3228;
+}
+
+.ci-image-hint {
+  margin-top: 8rpx;
+  font-size: 22rpx;
+  color: #B4A696;
+}
+
+.ci-image-change {
+  margin-top: 12rpx;
+  font-size: 22rpx;
+  color: #8B7C6D;
+  text-align: center;
+}
+
+.ci-field {
+  margin-top: 24rpx;
+}
+
+.ci-label {
+  margin-bottom: 10rpx;
+  font-size: 24rpx;
+  font-weight: 600;
+  color: #3F3228;
+}
+
+.ci-required {
+  color: #B5654A;
+}
+
+.ci-status-row {
+  display: flex;
+  gap: 10rpx;
+}
+
+.ci-status-pill {
+  flex: 1;
+  min-width: 0;
+  padding: 14rpx 0;
+  border-radius: 999rpx;
+  border: 1rpx solid #EBE2D6;
+  background: #FFFFFF;
+  color: #8B7C6D;
+  font-size: 23rpx;
+  text-align: center;
+  line-height: 1.3;
+}
+
+.ci-status-pill.active {
+  background: #4A3A2D;
+  border-color: #4A3A2D;
+  color: #FFFFFF;
+  font-weight: 600;
+}
+
+.ci-status-hint {
+  margin-top: 8rpx;
+  font-size: 20rpx;
+  color: #B4A696;
+}
+
+.ci-input,
+.ci-textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 16rpx 18rpx;
+  border-radius: 14rpx;
+  border: 1rpx solid #EBE2D6;
+  background: #FFFFFF;
+  color: #3F3228;
+  font-size: 27rpx;
+}
+
+.ci-input {
+  height: 76rpx;
+}
+
+.ci-textarea {
+  min-height: 140rpx;
+  line-height: 1.5;
+}
+
+.ci-private {
+  margin-top: 20rpx;
+  font-size: 21rpx;
+  line-height: 1.5;
+  color: #B4A696;
+}
+
+.ci-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 14rpx;
+  margin-top: 28rpx;
+}
+
+.ci-disabled {
+  opacity: 0.6;
+}
+
+.ci-delete {
+  color: #B5654A;
+  border-color: #F0DDD6;
+  background: #FFF6F3;
+}

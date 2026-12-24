@@ -1,0 +1,37 @@
+<view class="page my-items-page">
+  <view class="my-items-head">
+    <view class="flex1">
+      <view class="my-items-title">我的物品</view>
+      <view class="my-items-sub">共 {{items.length}} 件 · 仅本机微信账号可见</view>
+    </view>
+    <view class="my-items-add-btn" bindtap="goAdd">＋ 添加物品</view>
+  </view>
+  <view class="my-items-tip">上传自己的图片定义物品，独立于官方图鉴，按标注的模块显示在收藏页对应页签。</view>
+
+  <view wx:if="{{items.length}}" class="grid">
+    <view
+      wx:for="{{items}}"
+      wx:key="id"
+      class="card"
+      data-id="{{item.id}}"
+      bindtap="goEdit"
+    >
+      <view class="thumb">
+        <image wx:if="{{item.image}}" src="{{item.image}}" mode="aspectFit" lazy-load />
+        <text wx:else class="thumb-text">我的物品</text>
+      </view>
+      <view class="card-body">
+        <view class="card-title">{{item.name}}</view>
+        <view class="my-items-status">{{item.statusLabel}}</view>
+        <view wx:if="{{item.note}}" class="card-meta my-items-note">{{item.note}}</view>
+      </view>
+    </view>
+  </view>
+
+  <view wx:else class="empty">
+    <view class="empty-title">还没有自定义物品</view>
+    <view>上传图片、填写名称并选择收藏模块</view>
+    <view class="btn btn-primary my-items-empty-btn" bindtap="goAdd">＋ 添加第一件</view>
+  </view>
+  <back-top visible="{{showBackTop}}" bottom="{{48}}" />
+</view>

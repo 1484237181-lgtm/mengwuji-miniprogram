@@ -1,0 +1,172 @@
+.tabbar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 100;
+  display: flex;
+  background: #FFFFFF;
+  border-top: 1rpx solid #EFE7DC;
+  padding: 10rpx 0 calc(8rpx + env(safe-area-inset-bottom));
+}
+
+.tab-item {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4rpx;
+  color: #A99B8C;
+  transition: color 0.18s ease;
+}
+
+.tab-item.active {
+  color: #4A3A2D;
+}
+
+.tab-item.active .tab-text {
+  font-weight: 600;
+}
+
+.tab-icon {
+  height: 44rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.tab-text {
+  font-size: 20rpx;
+  line-height: 1.2;
+  letter-spacing: 1rpx;
+}
+
+.line-icon {
+  position: relative;
+  width: 42rpx;
+  height: 38rpx;
+  color: currentColor;
+}
+
+/* 图鉴：书本 */
+.icon-book {
+  width: 38rpx;
+  height: 34rpx;
+  border: 3rpx solid currentColor;
+  border-radius: 5rpx;
+}
+
+.book-spine {
+  position: absolute;
+  left: 9rpx;
+  top: 0;
+  bottom: 0;
+  width: 3rpx;
+  background: currentColor;
+  opacity: 0.45;
+}
+
+.book-line {
+  position: absolute;
+  left: 17rpx;
+  top: 9rpx;
+  width: 13rpx;
+  height: 3rpx;
+  border-radius: 2rpx;
+  background: currentColor;
+  box-shadow: 0 9rpx 0 currentColor;
+}
+
+/* 系列专区：档案册 */
+.icon-album {
+  width: 40rpx;
+  height: 36rpx;
+}
+
+.album-back {
+  position: absolute;
+  left: 6rpx;
+  top: 6rpx;
+  width: 32rpx;
+  height: 28rpx;
+  box-sizing: border-box;
+  border: 3rpx solid currentColor;
+  border-radius: 5rpx;
+  opacity: 0.45;
+}
+
+.album-front {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 30rpx;
+  height: 30rpx;
+  box-sizing: border-box;
+  border: 3rpx solid currentColor;
+  border-radius: 5rpx;
+  background: #FFFFFF;
+}
+
+/* 我的：小熊头像 */
+.icon-bear {
+  width: 42rpx;
+  height: 38rpx;
+}
+
+.icon-bear .bear-ear {
+  position: absolute;
+  top: 0;
+  width: 15rpx;
+  height: 15rpx;
+  box-sizing: border-box;
+  border: 3rpx solid currentColor;
+  border-radius: 50%;
+  background: #FFFFFF;
+}
+
+.icon-bear .bear-ear.left {
+  left: 0;
+}
+
+.icon-bear .bear-ear.right {
+  right: 0;
+}
+
+.bear-face {
+  position: absolute;
+  left: 5rpx;
+  top: 8rpx;
+  width: 32rpx;
+  height: 28rpx;
+  box-sizing: border-box;
+  border: 3rpx solid currentColor;
+  border-radius: 50%;
+  background: #FFFFFF;
+}
+
+.bear-eye {
+  position: absolute;
+  top: 8rpx;
+  width: 4rpx;
+  height: 4rpx;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.bear-eye.left {
+  left: 7rpx;
+}
+
+.bear-eye.right {
+  right: 7rpx;
+}
+
+.bear-nose {
+  position: absolute;
+  left: 13rpx;
+  bottom: 6rpx;
+  width: 6rpx;
+  height: 4rpx;
+  border-radius: 50%;
+  background: currentColor;
+}

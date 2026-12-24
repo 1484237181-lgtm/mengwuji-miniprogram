@@ -1,0 +1,62 @@
+<import src="../../templates/zone-tree.wxml" />
+
+<view class="page">
+  <view class="lottery-hero">
+    <view class="lottery-hero-mark">抽</view>
+    <view class="flex1">
+      <view class="lottery-hero-title">抽赏专区</view>
+      <view class="lottery-hero-sub">按抽赏线或年份浏览，切换只改变分组顺序；同一系列也保留在系列专区</view>
+    </view>
+  </view>
+
+  <view class="search">
+    <text class="search-icon">⌕</text>
+    <input
+      class="search-input"
+      value="{{keyword}}"
+      placeholder="搜索抽赏线 / 弹数 / 系列 / 年份"
+      placeholder-class="placeholder"
+      confirm-type="search"
+      bindinput="onSearch"
+    />
+    <text wx:if="{{keyword}}" class="muted" bindtap="onClearSearch">清空</text>
+  </view>
+
+  <view class="segment">
+    <view class="segment-item {{mode === 'line' ? 'active' : ''}}" data-mode="line" bindtap="onModeTap">抽赏线优先</view>
+    <view class="segment-item {{mode === 'year' ? 'active' : ''}}" data-mode="year" bindtap="onModeTap">年份优先</view>
+  </view>
+
+  <view wx:if="{{searching}}" class="search-summary">
+    找到 {{seriesCount}} 个抽赏系列
+  </view>
+
+  <view wx:if="{{seriesCount}}" class="zone-summary">
+    <view class="zone-stat">
+      <text class="zone-stat-value">{{seriesCount}}</text>
+      <text class="zone-stat-label">抽赏系列</text>
+    </view>
+    <view class="zone-stat">
+      <text class="zone-stat-value">{{itemCount}}</text>
+      <text class="zone-stat-label">单品</text>
+    </view>
+    <view class="zone-stat">
+      <text class="zone-stat-value">{{ownedCount}}</text>
+      <text class="zone-stat-label">已拥有</text>
+    </view>
+  </view>
+
+  <block wx:if="{{tree.length}}">
+    <template is="zone-tree" data="{{tree: tree, childUnit: childUnit}}" />
+  </block>
+
+  <view wx:else class="empty">
+    <view class="empty-title">{{searching ? '没有匹配的抽赏系列' : '还没有抽赏系列'}}</view>
+    <view>{{searching ? '换个关键词试试' : '在后台把系列的商品大类设为「抽赏」，再填写抽赏线和弹数'}}</view>
+  </view>
+
+  <view wx:if="{{tree.length}}" class="footer-note">
+    抽赏线、弹数、赏级均由后台人工填写，不自动推断；抽赏系列也可以关联历年专题或手填自定义主题，有主题时显示在系列行上。缺少抽赏线、年份或弹数的系列会归入「其他」分组并排在最后。
+  </view>
+  <back-top visible="{{showBackTop}}" bottom="{{48}}" />
+</view>

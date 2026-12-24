@@ -1,0 +1,9 @@
+<view class="page legal">
+  <view class="legal-title">{{title}}</view>
+  <view class="section-card">
+    <view class="legal-text">{{content}}</view>
+  </view>
+  <view class="footer-note">
+    本页为原型阶段草案，正式上线前会按实际情况更新。
+  </view>
+</view>

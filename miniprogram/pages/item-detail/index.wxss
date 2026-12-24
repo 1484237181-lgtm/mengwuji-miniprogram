@@ -1,0 +1,53 @@
+.detail-grid {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  margin-bottom: 20rpx;
+}
+
+.detail-card {
+  width: 340rpx;
+  margin-bottom: 20rpx;
+  background: #FFFFFF;
+  border: 1rpx solid #EFE7DC;
+  border-radius: 24rpx;
+  overflow: hidden;
+  box-shadow: 0 2rpx 10rpx rgba(74, 58, 45, 0.035);
+}
+
+.detail-card-thumb {
+  height: 260rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #F8F4EE;
+}
+
+.detail-card-thumb image {
+  width: 100%;
+  height: 100%;
+}
+
+.detail-card-placeholder {
+  font-size: 26rpx;
+  color: #8A7562;
+}
+
+.detail-card-body {
+  padding: 14rpx 16rpx 18rpx;
+}
+
+.detail-card-name {
+  font-size: 27rpx;
+  font-weight: 600;
+  color: #3F3228;
+  line-height: 1.35;
+}
+
+.detail-card-sub {
+  margin-top: 6rpx;
+  font-size: 22rpx;
+  color: #8B7C6D;
+  line-height: 1.35;
+  word-break: break-all;
+}

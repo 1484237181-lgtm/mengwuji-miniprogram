@@ -1,0 +1,35 @@
+<view class="tabbar">
+  <view
+    wx:for="{{list}}"
+    wx:key="key"
+    class="tab-item {{selected === index ? 'active' : ''}}"
+    data-index="{{index}}"
+    data-path="{{item.pagePath}}"
+    bindtap="switchTab"
+  >
+    <view class="tab-icon">
+      <view wx:if="{{item.key === 'catalog'}}" class="line-icon icon-book">
+        <view class="book-spine"></view>
+        <view class="book-line"></view>
+      </view>
+
+      <view wx:elif="{{item.key === 'zone'}}" class="line-icon icon-album">
+        <view class="album-back"></view>
+        <view class="album-front"></view>
+      </view>
+
+      <paw-icon wx:elif="{{item.key === 'collection'}}" size="42" active="{{selected === index}}" />
+
+      <view wx:elif="{{item.key === 'profile'}}" class="line-icon icon-bear">
+        <view class="bear-ear left"></view>
+        <view class="bear-ear right"></view>
+        <view class="bear-face">
+          <view class="bear-eye left"></view>
+          <view class="bear-eye right"></view>
+          <view class="bear-nose"></view>
+        </view>
+      </view>
+    </view>
+    <text class="tab-text">{{item.text}}</text>
+  </view>
+</view>

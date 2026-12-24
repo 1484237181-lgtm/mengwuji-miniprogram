@@ -1,0 +1,24 @@
+{
+  "name": "mengwuji-miniprogram",
+  "version": "1.0.0",
+  "private": true,
+  "description": "萌物集 · 轻松熊图鉴小程序（个人非官方原型）",
+  "scripts": {
+    "admin": "node admin/server.js",
+    "import-2026": "node scripts/import-2026.js",
+    "optimize": "node scripts/optimize-images.js",
+    "build": "node scripts/build-user-items.js",
+    "publish:cloud": "node scripts/publish-cloud.js",
+    "sync": "node scripts/sync-sanx.js",
+    "monitor": "node scripts/sanx-monitor.js"
+  },
+  "dependencies": {
+    "@imgly/background-removal-node": "^1.4.5",
+    "cos-nodejs-sdk-v5": "^3.0.0",
+    "sharp": "^0.35.6",
+    "tesseract.js": "^7.0.0"
+  },
+  "overrides": {
+    "sharp": "$sharp"
+  }
+}

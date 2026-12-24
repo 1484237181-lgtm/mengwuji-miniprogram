@@ -1,0 +1,84 @@
+<view class="profile-page">
+  <view class="profile-hero">
+    <view class="profile-hero-deco profile-hero-deco-a"></view>
+    <view class="profile-hero-deco profile-hero-deco-b"></view>
+
+    <view class="profile-hero-top">
+      <view class="profile-identity">
+        <view class="profile-avatar">萌</view>
+        <view class="profile-id-main">
+          <view class="profile-name">本地用户</view>
+          <view class="profile-tags">
+            <text class="profile-tag">原型模式 · 数据仅存本机</text>
+            <text wx:if="{{pureMode}}" class="profile-tag profile-tag-pure">纯净模式</text>
+          </view>
+        </view>
+      </view>
+      <view class="settings-circle" bindtap="goSettings" hover-class="settings-circle-hover">
+        <text class="settings-gear">⚙</text>
+        <text class="settings-circle-label">设置</text>
+      </view>
+    </view>
+
+    <view class="profile-stats">
+      <view class="profile-stat">
+        <view class="profile-stat-label">记录总数</view>
+        <view class="profile-stat-value">{{total}}</view>
+      </view>
+      <view class="profile-stat">
+        <view class="profile-stat-label">已拥有花费</view>
+        <view class="profile-stat-value {{pureMode ? 'small' : ''}}">{{pureMode ? '已隐藏' : ownedCostText}}</view>
+      </view>
+      <view class="profile-stat">
+        <view class="profile-stat-label">心愿预算</view>
+        <view class="profile-stat-value {{pureMode ? 'small' : ''}}">{{pureMode ? '已隐藏' : wishBudgetText}}</view>
+      </view>
+    </view>
+  </view>
+
+  <view class="profile-card">
+    <view class="profile-card-head">
+      <text>收集进度</text>
+      <text class="profile-card-extra">共 {{barTotal}} 项</text>
+    </view>
+    <view wx:if="{{barTotal}}" class="status-list">
+      <view wx:for="{{statusBars}}" wx:key="key" class="status-row">
+        <text class="status-dot" style="background: {{item.color}};"></text>
+        <text class="status-row-label">{{item.label}}</text>
+        <view class="status-row-bar">
+          <view class="status-row-fill" style="width: {{item.percent}}%; background: {{item.color}};"></view>
+        </view>
+        <text class="status-row-count">{{item.count}} · {{item.percent}}%</text>
+      </view>
+    </view>
+    <view wx:else class="profile-empty">还没有记录，去图鉴添加第一条吧。</view>
+  </view>
+
+  <view class="profile-card">
+    <view class="profile-card-head">
+      <text>角色偏好</text>
+      <text class="profile-card-extra">不含已卖出</text>
+    </view>
+    <view wx:if="{{characters.length}}" class="char-list">
+      <view wx:for="{{characters}}" wx:key="name" class="char-row">
+        <text class="char-name">{{item.name}}</text>
+        <view class="char-bar">
+          <view class="char-bar-fill" style="width: {{item.percent}}%;"></view>
+        </view>
+        <text class="char-count">{{item.count}}</text>
+      </view>
+    </view>
+    <view wx:else class="profile-empty">暂无角色数据。</view>
+  </view>
+
+  <view class="profile-export" bindtap="goExport" hover-class="profile-export-hover">
+    <view class="profile-export-icon">↓</view>
+    <view class="profile-export-main">
+      <view class="profile-export-title">导出图片</view>
+      <view class="profile-export-sub">已拥有图鉴 / 心愿单长图</view>
+    </view>
+    <text class="profile-export-arrow">›</text>
+  </view>
+
+  <view class="profile-foot">萌物集 v{{version}} · 非官方轻松熊图鉴 · 与 San-X 无隶属关系</view>
+</view>

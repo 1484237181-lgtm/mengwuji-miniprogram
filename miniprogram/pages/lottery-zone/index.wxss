@@ -1,0 +1,45 @@
+/* pages/lottery-zone/index.wxss */
+.lottery-hero {
+  display: flex;
+  align-items: center;
+  padding: 24rpx 26rpx;
+  margin-bottom: 22rpx;
+  border-radius: 24rpx;
+  background: #FFFFFF;
+  border: 1rpx solid #EFE7DC;
+  box-shadow: 0 2rpx 10rpx rgba(74, 58, 45, 0.035);
+}
+
+.lottery-hero-mark {
+  width: 72rpx;
+  height: 72rpx;
+  margin-right: 20rpx;
+  border-radius: 20rpx;
+  background: #C9A77F;
+  color: #FFFFFF;
+  font-size: 30rpx;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.lottery-hero-title {
+  font-size: 32rpx;
+  font-weight: 700;
+  color: #3F3228;
+}
+
+.lottery-hero-sub {
+  margin-top: 6rpx;
+  color: #8B7C6D;
+  font-size: 22rpx;
+  line-height: 1.45;
+}
+
+.search-summary {
+  margin: -4rpx 0 20rpx;
+  color: #8B7C6D;
+  font-size: 23rpx;
+}

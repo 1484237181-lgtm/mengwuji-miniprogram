@@ -1,0 +1,178 @@
+<view wx:if="{{item}}" class="page" style="padding-bottom: 200rpx;">
+  <view class="detail-hero">
+    <image wx:if="{{item.image}}" src="{{item.image}}" mode="aspectFit" />
+    <view wx:else class="hero-placeholder">
+      <view class="hero-placeholder-title">待补单品图</view>
+      <view class="hero-placeholder-note">暂未找到该单品的独立商品图</view>
+    </view>
+  </view>
+
+  <view class="row-between">
+    <view class="flex1">
+      <view class="detail-title">{{item.name}}</view>
+      <view class="detail-sub">{{item.nameJa || '—'}}</view>
+    </view>
+    <view class="detail-badges">
+      <text wx:if="{{isOwned}}" class="badge badge-owned">我已拥有</text>
+      <text wx:if="{{isPending}}" class="badge badge-pending">待到货</text>
+      <text wx:if="{{item.isDemo}}" class="badge badge-demo">示例条目</text>
+    </view>
+  </view>
+
+  <view class="detail-fav-row">
+    <view class="detail-fav {{isFavorite ? 'on' : ''}}" bindtap="toggleFavorite">
+      <paw-icon active="{{isFavorite}}" size="30" />
+      <text>{{isFavorite ? '已收藏' : '收藏'}}</text>
+    </view>
+  </view>
+
+  <view class="mt8">
+    <text class="tag tag-link" data-type="character" bindtap="goTag">{{item.character}}</text>
+    <text
+      wx:for="{{seriesTags}}"
+      wx:key="id"
+      class="tag tag-link"
+      data-type="series"
+      data-series-id="{{item.id}}"
+      bindtap="goTag"
+    >{{item.name}}</text>
+    <text class="tag tag-link" data-type="category" bindtap="goTag">{{item.category}}</text>
+    <text class="tag tag-link" data-type="year" bindtap="goTag">{{item.year}}</text>
+    <text wx:for="{{otherTags}}" wx:key="*this" class="tag">{{item}}</text>
+    <text wx:if="{{item.limitedType}}" class="tag">{{item.limitedType}}</text>
+  </view>
+
+  <view wx:if="{{parentItem}}" class="series-link" bindtap="goParent">
+    <text>所属{{parentItem.category || '大场景'}}：{{parentItem.name}}</text>
+    <text class="muted">›</text>
+  </view>
+
+  <view wx:if="{{seriesEntry}}" class="series-link" bindtap="goSeries">
+    <text>查看「{{seriesEntry.name}}」系列专题</text>
+    <text class="muted">›</text>
+  </view>
+
+  <block wx:if="{{item.isPlaceholder && item.groupImage}}">
+    <view class="section-head">
+      <text>合集图参考</text>
+      <text class="muted">仅供定位目标单品</text>
+    </view>
+    <view class="group-ref">
+      <image src="{{item.groupImage}}" mode="aspectFit" />
+      <view class="group-ref-note">
+        这张是系列合集图，只用于找到目标角色；找到单品图后替换封面，合集图保留在本页。
+      </view>
+    </view>
+  </block>
+
+  <view class="section-head">
+    <text>条目信息</text>
+  </view>
+  <view class="info-card">
+    <view class="info-row">
+      <text class="info-label">条目编号</text>
+      <text class="info-value">{{item.itemNo}}</text>
+    </view>
+    <view class="info-row">
+      <text class="info-label">角色</text>
+      <text class="info-value">{{item.character}}</text>
+    </view>
+    <view class="info-row">
+      <text class="info-label">系列 / 主题</text>
+      <text class="info-value">{{item.seriesText}}{{item.theme ? ' · ' + item.theme : ''}}</text>
+    </view>
+    <view class="info-row">
+      <text class="info-label">发售年</text>
+      <text class="info-value">{{item.year}}</text>
+    </view>
+    <view class="info-row">
+      <text class="info-label">品类</text>
+      <text class="info-value">{{item.category}}</text>
+    </view>
+    <view wx:if="{{!hidePrice}}" class="info-row">
+      <text class="info-label">官方定价</text>
+      <text class="info-value">{{item.priceText}}</text>
+    </view>
+    <view class="info-row">
+      <text class="info-label">尺寸</text>
+      <text class="info-value">{{item.size || '—'}}</text>
+    </view>
+  </view>
+
+  <view class="order-note">
+    条目资料与图片仅用于商品识别与介绍，版权归 San-X 及相关权利人所有。合集图只用于定位单品，不当作单品封面。如发现错误或侵权，请通过「我的 - 设置 - 版权投诉」联系。
+  </view>
+
+  <block wx:if="{{detailItems.length}}">
+    <view class="section-head">
+      <text>详情商品</text>
+      <text class="muted">{{detailItems.length}} 件</text>
+    </view>
+    <view class="detail-grid">
+      <view
+        wx:for="{{detailItems}}"
+        wx:key="id"
+        class="detail-card"
+        data-id="{{item.id}}"
+        bindtap="goDetailItem"
+      >
+        <view class="detail-card-thumb">
+          <image wx:if="{{item.image}}" src="{{item.image}}" mode="aspectFit" />
+          <text wx:else class="detail-card-placeholder">待补图</text>
+        </view>
+        <view class="detail-card-body">
+          <view class="detail-card-name">{{item.name}}</view>
+          <view wx:if="{{item.nameJa}}" class="detail-card-sub">{{item.nameJa}}</view>
+        </view>
+      </view>
+    </view>
+  </block>
+
+  <view class="section-head">
+    <text>我的记录</text>
+    <text wx:if="{{hasAnyRecord}}" class="muted" bindtap="goCollection">查看全部 ›</text>
+  </view>
+
+  <view wx:if="{{records.length}}">
+    <view
+      wx:for="{{records}}"
+      wx:key="id"
+      class="record-card"
+      data-id="{{item.id}}"
+      bindtap="goEditRecord"
+    >
+      <view class="record-main" style="margin-left: 0;">
+        <view class="row-between">
+          <view class="record-title flex1">{{item.statusLabel}}</view>
+          <text class="status-pill {{item.statusClass}}">{{item.statusLabel}}</text>
+        </view>
+        <view class="record-meta">
+          {{item.dateLabel}} {{item.dateText}} · {{item.amountText}}
+          <text wx:if="{{item.pendingBalanceText}}"> · {{item.pendingBalanceText}}</text>
+          <text wx:if="{{item.awaitingArrivalText}}"> · {{item.awaitingArrivalText}}</text>
+        </view>
+        <view wx:if="{{item.privateRating}}" class="record-meta">私人评分 {{item.privateRating}} / 5</view>
+        <view wx:if="{{item.privateNote}}" class="record-meta">笔记：{{item.privateNote}}</view>
+      </view>
+    </view>
+  </view>
+  <view wx:else class="empty" style="padding: 40rpx 0;">
+    <view>还没有个人记录，点击下方按钮添加</view>
+  </view>
+
+  <view class="fixed-actions">
+    <block wx:if="{{activeRecord}}">
+      <view class="btn btn-primary" bindtap="goEditActive">编辑我的记录</view>
+      <view class="btn btn-ghost" bindtap="goCollection">查看收藏</view>
+    </block>
+    <block wx:else>
+      <view class="btn btn-paw {{isFavorite ? 'btn-primary' : 'btn-ghost'}}" bindtap="toggleFavorite">
+        <paw-icon active="{{isFavorite}}" tone="{{isFavorite ? 'light' : 'default'}}" size="28" />
+        <text>{{isFavorite ? '已收藏' : '收藏'}}</text>
+      </view>
+      <view class="btn btn-ghost" bindtap="startPending">待到货</view>
+      <view class="btn btn-primary" bindtap="startOwned">我拥有</view>
+    </block>
+  </view>
+  <back-top visible="{{showBackTop}}" bottom="{{200}}" />
+</view>

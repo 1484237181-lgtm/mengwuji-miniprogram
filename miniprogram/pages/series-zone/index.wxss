@@ -1,0 +1,250 @@
+/* pages/series-zone/index.wxss */
+.zone-path {
+  margin: 4rpx 4rpx 18rpx;
+  color: #B4A696;
+  font-size: 22rpx;
+  letter-spacing: 1rpx;
+}
+
+.zone-path-arrow {
+  margin: 0 10rpx;
+  color: #CFC2B3;
+  font-size: 22rpx;
+  letter-spacing: 0;
+}
+
+.zone-path-note {
+  display: none;
+}
+
+/* 三个专区入口：一张白卡内三行，细线分隔 */
+.zone-entries {
+  margin-bottom: 24rpx;
+  padding: 0 20rpx;
+  background: #FFFFFF;
+  border: 1rpx solid #EFE7DC;
+  border-radius: 24rpx;
+  box-shadow: 0 2rpx 10rpx rgba(74, 58, 45, 0.035);
+}
+
+.zone-entry {
+  display: flex;
+  align-items: center;
+  min-height: 108rpx;
+  padding: 18rpx 0;
+  border-bottom: 1rpx solid #F3EEE6;
+  transition: opacity 0.12s ease;
+}
+
+.zone-entry:last-child {
+  border-bottom: none;
+}
+
+.zone-entry-hover {
+  opacity: 0.65;
+}
+
+.zone-entry-mark {
+  width: 40rpx;
+  height: 40rpx;
+  margin-right: 18rpx;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.lottery-entry .zone-entry-mark {
+  background: #C9A77F;
+}
+
+.activity-entry .zone-entry-mark {
+  background: #C9A18D;
+}
+
+.goods-entry .zone-entry-mark {
+  background: #BFAE95;
+}
+
+.zone-entry-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.zone-entry-title {
+  font-size: 28rpx;
+  font-weight: 600;
+  line-height: 1.3;
+  color: #3F3228;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.zone-entry-note {
+  margin-top: 4rpx;
+  font-size: 21rpx;
+  line-height: 1.35;
+  color: #8B7C6D;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.zone-entry-count {
+  flex-shrink: 0;
+  margin-left: 12rpx;
+  color: #B4A696;
+  font-size: 21rpx;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+.zone-entry-arrow {
+  flex-shrink: 0;
+  margin-left: 8rpx;
+  color: #CFC2B3;
+  font-size: 28rpx;
+  line-height: 1;
+}
+
+.search-summary {
+  margin: -4rpx 0 20rpx;
+  color: #8B7C6D;
+  font-size: 23rpx;
+}
+
+.year-group {
+  margin-bottom: 28rpx;
+}
+
+.year-divider {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 10rpx 0 14rpx;
+}
+
+.year-divider-main {
+  display: flex;
+  align-items: baseline;
+}
+
+.year-divider-label {
+  font-size: 32rpx;
+  font-weight: 700;
+  color: #3F3228;
+  margin-right: 14rpx;
+}
+
+.year-divider-hint {
+  color: #B4A696;
+  font-size: 20rpx;
+}
+
+.year-chips {
+  width: 100%;
+  margin-bottom: 12rpx;
+}
+
+.year-chips::-webkit-scrollbar,
+.year-scroll::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+  color: transparent;
+}
+
+/* 每一年单独一条横向轨道，左右滑动不会跨到其他年份 */
+.year-scroll {
+  width: 100%;
+  white-space: nowrap;
+  padding-bottom: 6rpx;
+}
+
+.topic-scroll {
+  min-height: 300rpx;
+}
+
+.topic-card {
+  display: inline-block;
+  vertical-align: top;
+  width: 240rpx;
+  margin-right: 16rpx;
+  padding: 12rpx 12rpx 14rpx;
+  background: #FFFFFF;
+  border: 1rpx solid #EFE7DC;
+  border-radius: 22rpx;
+  box-shadow: 0 2rpx 10rpx rgba(74, 58, 45, 0.03);
+  white-space: normal;
+}
+
+.topic-thumb {
+  width: 100%;
+  height: 180rpx;
+  border-radius: 14rpx;
+  background: #F8F4EE;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.topic-thumb image {
+  width: 100%;
+  height: 100%;
+}
+
+.topic-thumb-fallback {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0.32;
+  filter: blur(0.5rpx);
+}
+
+.topic-title {
+  margin-top: 8rpx;
+  font-size: 25rpx;
+  font-weight: 600;
+  line-height: 1.35;
+  color: #3F3228;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.topic-ja {
+  margin-top: 2rpx;
+  color: #B4A696;
+  font-size: 19rpx;
+  line-height: 1.35;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.topic-progress {
+  height: 8rpx;
+  margin-top: 6rpx;
+  border-radius: 999rpx;
+  background: #F1ECE4;
+  overflow: hidden;
+}
+
+.topic-progress-fill {
+  height: 100%;
+  border-radius: 999rpx;
+  background: #A67C54;
+}
+
+.topic-meta {
+  margin-top: 4rpx;
+  color: #8B7C6D;
+  font-size: 20rpx;
+  line-height: 1.35;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+

@@ -1,0 +1,121 @@
+<view class="page">
+  <view class="zone-path">
+    <text>专题</text><text class="zone-path-arrow">›</text><text>系列</text><text class="zone-path-arrow">›</text><text>商品</text>
+  </view>
+
+  <view class="zone-entries">
+    <view class="zone-entry lottery-entry" hover-class="zone-entry-hover" hover-stay-time="80" bindtap="goLotteryZone">
+      <view class="zone-entry-mark"></view>
+      <view class="zone-entry-main">
+        <view class="zone-entry-title">抽赏专区</view>
+        <view class="zone-entry-note">抽赏企划系列</view>
+      </view>
+      <view class="zone-entry-count">{{lotteryCount ? lotteryCount + ' 个系列' : '待补充'}}</view>
+      <text class="zone-entry-arrow">›</text>
+    </view>
+
+    <view class="zone-entry activity-entry" hover-class="zone-entry-hover" hover-stay-time="80" bindtap="goActivityZone">
+      <view class="zone-entry-mark"></view>
+      <view class="zone-entry-main">
+        <view class="zone-entry-title">活动专区</view>
+        <view class="zone-entry-note">活动限定系列</view>
+      </view>
+      <view class="zone-entry-count">{{activityCount ? activityCount + ' 个系列' : '待补充'}}</view>
+      <text class="zone-entry-arrow">›</text>
+    </view>
+
+    <view class="zone-entry goods-entry" hover-class="zone-entry-hover" hover-stay-time="80" bindtap="goGoodsZone">
+      <view class="zone-entry-mark"></view>
+      <view class="zone-entry-main">
+        <view class="zone-entry-title">普通商品专区</view>
+        <view class="zone-entry-note">常规商品系列</view>
+      </view>
+      <view class="zone-entry-count">{{goodsCount ? goodsCount + ' 个系列' : '待补充'}}</view>
+      <text class="zone-entry-arrow">›</text>
+    </view>
+  </view>
+
+  <view class="search">
+    <text class="search-icon">⌕</text>
+    <input
+      class="search-input"
+      value="{{keyword}}"
+      placeholder="搜索专题 / 日文原名 / 年份 / 月份"
+      placeholder-class="placeholder"
+      confirm-type="search"
+      bindinput="onSearch"
+    />
+    <text wx:if="{{keyword}}" class="muted" bindtap="onClearSearch">清空</text>
+  </view>
+
+  <view wx:if="{{searching}}" class="search-summary">
+    找到 {{totalTopics}} 个专题
+  </view>
+
+  <block wx:if="{{totalTopics}}">
+    <scroll-view wx:if="{{!searching}}" class="chips year-chips" scroll-x enhanced="{{true}}" show-scrollbar="{{false}}">
+      <view
+        wx:for="{{yearOptions}}"
+        wx:key="*this"
+        class="chip"
+        data-year="{{item}}"
+        bindtap="onYearTap"
+      >{{item}}</view>
+    </scroll-view>
+
+    <view
+      wx:for="{{topicGroups}}"
+      wx:key="year"
+      id="topic-year-{{item.year}}"
+      class="year-group"
+    >
+      <view class="year-divider">
+        <view class="year-divider-main">
+          <text class="year-divider-label">{{item.year}}</text>
+          <text class="muted">{{item.items.length}} 个专题</text>
+        </view>
+        <text class="year-divider-hint">左右滑动 ›</text>
+      </view>
+      <scroll-view class="year-scroll topic-scroll" scroll-x enhanced="{{true}}" show-scrollbar="{{false}}">
+        <view
+          wx:for="{{item.items}}"
+          wx:for-item="topic"
+          wx:key="id"
+          class="topic-card"
+          data-id="{{topic.id}}"
+          bindtap="onTopicTap"
+        >
+          <view class="topic-thumb">
+            <image
+              wx:if="{{topic.image}}"
+              src="{{topic.image}}"
+              mode="aspectFit"
+              lazy-load
+            />
+            <view wx:else class="topic-thumb-fallback">
+              <paw-icon size="64" />
+            </view>
+          </view>
+          <view class="topic-title">{{topic.titleZh}}</view>
+          <view class="topic-ja">
+            <text wx:if="{{topic.titleJa}}">{{topic.titleJa}} · </text>{{topic.month}}月
+          </view>
+          <view class="topic-progress">
+            <view class="topic-progress-fill" style="width: {{topic.progress.percent}}%;"></view>
+          </view>
+          <view class="topic-meta">{{topic.seriesCount ? '包含 ' + topic.seriesCount + ' 个系列' : '系列待补'}}</view>
+        </view>
+      </scroll-view>
+    </view>
+  </block>
+
+  <view wx:else class="empty">
+    <view class="empty-title">{{searching ? '没有匹配的专题' : '还没有历年专题'}}</view>
+    <view>{{searching ? '换个关键词，或按年份搜索' : '请先运行 scripts/import-history.js 导入专题'}}</view>
+  </view>
+
+  <view wx:if="{{totalTopics}}" class="footer-note">
+    历年专题插图来自 San-X 官方 Rilakkuma History 页面，仅用于主题识别，版权归 San-X 所有。每个年份单独横向滑动，不跨年份翻页。
+  </view>
+  <back-top visible="{{showBackTop}}" bottom="{{140}}" />
+</view>

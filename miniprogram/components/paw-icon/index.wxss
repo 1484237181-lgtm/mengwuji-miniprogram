@@ -1,0 +1,60 @@
+.paw {
+  position: relative;
+  display: block;
+  color: #C3AC94;
+  flex-shrink: 0;
+}
+
+.paw-pad {
+  position: absolute;
+  left: 22%;
+  top: 46%;
+  width: 56%;
+  height: 46%;
+  box-sizing: border-box;
+  border: 3rpx solid currentColor;
+  border-radius: 50% 50% 46% 46%;
+}
+
+.paw-toe {
+  position: absolute;
+  width: 25%;
+  height: 30%;
+  box-sizing: border-box;
+  border: 3rpx solid currentColor;
+  border-radius: 50%;
+}
+
+.paw-toe-1 {
+  left: 6%;
+  top: 24%;
+}
+
+.paw-toe-2 {
+  left: 27%;
+  top: 4%;
+}
+
+.paw-toe-3 {
+  left: 51%;
+  top: 4%;
+}
+
+.paw-toe-4 {
+  left: 70%;
+  top: 24%;
+}
+
+.paw.active {
+  color: #8B5E3C;
+}
+
+.paw.light,
+.paw.light.active {
+  color: #FFF8EC;
+}
+
+.paw.active .paw-pad,
+.paw.active .paw-toe {
+  background: currentColor;
+}

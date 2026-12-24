@@ -1,0 +1,53 @@
+<template name="zone-tree">
+  <view wx:for="{{tree}}" wx:for-item="group" wx:key="key" class="zone-group">
+    <view class="zone-group-head" data-key="{{group.key}}" bindtap="onToggleGroup">
+      <text class="zone-group-title">{{group.label}}</text>
+      <view class="zone-head-right">
+        <text class="muted">{{group.children.length}} 个{{childUnit}}</text>
+        <text class="zone-caret {{group.collapsed ? 'collapsed' : ''}}">▾</text>
+      </view>
+    </view>
+
+    <block wx:if="{{!group.collapsed}}">
+      <view wx:for="{{group.children}}" wx:for-item="sub" wx:key="key" class="zone-subgroup">
+        <view class="zone-subhead" data-group="{{group.key}}" data-key="{{sub.key}}" bindtap="onToggleSub">
+          <text>{{sub.label}}</text>
+          <view class="zone-head-right">
+            <text class="muted">{{sub.items.length}} 个系列</text>
+            <text class="zone-caret {{sub.collapsed ? 'collapsed' : ''}}">▾</text>
+          </view>
+        </view>
+
+        <block wx:if="{{!sub.collapsed}}">
+          <view
+            wx:for="{{sub.items}}"
+            wx:for-item="row"
+            wx:key="id"
+            class="zone-row"
+            data-id="{{row.id}}"
+            bindtap="goSeries"
+          >
+            <view class="zone-thumb">
+              <image wx:if="{{row.image}}" src="{{row.image}}" mode="aspectFit" lazy-load />
+              <view wx:else class="zone-thumb-fallback">
+                <paw-icon size="64" />
+              </view>
+            </view>
+            <view class="flex1">
+              <view class="card-title">{{row.name}}</view>
+              <view wx:if="{{row.nameJa}}" class="card-meta">{{row.nameJa}}</view>
+              <view wx:if="{{row.themeText}}" class="zone-theme" data-theme="{{row.themeText}}" catchtap="goTheme">主题 · {{row.themeText}} ›</view>
+              <view class="zone-row-meta">
+                <text>{{row.metaText}}</text>
+              </view>
+              <view class="zone-bar">
+                <view class="zone-bar-fill" style="width: {{row.percent}}%;"></view>
+              </view>
+            </view>
+            <text class="muted">›</text>
+          </view>
+        </block>
+      </view>
+    </block>
+  </view>
+</template>

@@ -1,0 +1,7 @@
+{
+  "navigationBarTitleText": "活动专区",
+  "usingComponents": {
+    "paw-icon": "/components/paw-icon/index",
+    "back-top": "/components/back-top/index"
+  }
+}

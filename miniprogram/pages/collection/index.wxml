@@ -1,0 +1,462 @@
+<view class="page collection-page {{batchMode ? 'batch-open' : ''}}">
+  <view class="collection-head">
+    <view class="collection-head-main">
+      <view class="collection-title">我的收藏</view>
+      <view class="collection-sub">个人台账 · 仅本机可见</view>
+    </view>
+    <view class="head-actions">
+      <view
+        wx:if="{{!batchMode && (active === 'owned' || active === 'wish')}}"
+        class="head-pill"
+        bindtap="goExport"
+      >导出图片</view>
+      <view
+        wx:if="{{entries.length || batchMode}}"
+        class="head-pill {{batchMode ? 'active' : ''}}"
+        bindtap="onToggleBatchMode"
+      >{{batchMode ? '完成' : '批量'}}</view>
+    </view>
+  </view>
+
+  <view class="segment collection-segment">
+    <view
+      wx:for="{{segments}}"
+      wx:key="key"
+      class="segment-item {{active === item.key ? 'active' : ''}}"
+      data-key="{{item.key}}"
+      bindtap="onSelectStatus"
+    >{{item.label}} {{item.count}}</view>
+  </view>
+
+  <view wx:if="{{batchMode}}" class="collection-hint collection-hint-compact">
+    <text>点击卡片选择条目；全选仅选中当前筛选结果。</text>
+  </view>
+  <view wx:elif="{{displayEntries.length > 1}}" class="collection-hint collection-hint-compact">
+    <text>长按卡片可拖动排序{{hasFacetFilter ? '（先清除筛选）' : ''}}</text>
+  </view>
+
+  <view class="spend-card">
+    <view class="spend-top">
+      <view class="spend-eyebrow">收藏净花费</view>
+      <text class="spend-badge">{{pureMode ? '纯净模式' : '仅本机可见'}}</text>
+    </view>
+    <view class="spend-main {{pureMode ? 'is-hidden' : ''}}">{{netText}}</view>
+    <view class="spend-stats">
+      <view class="spend-stat">
+        <view class="spend-stat-label">拥有总花费</view>
+        <view class="spend-stat-value {{pureMode ? 'is-hidden' : ''}}">{{ownedText}}</view>
+      </view>
+      <view class="spend-stat">
+        <view class="spend-stat-label">已卖出总收入</view>
+        <view class="spend-stat-value {{pureMode ? 'is-hidden' : ''}}">{{incomeText}}</view>
+      </view>
+      <view class="spend-stat {{pendingHasBalance && !pureMode ? 'alert' : ''}}">
+        <view class="spend-stat-label">
+          尾款待补
+          <text class="spend-help" catchtap="onPendingInfo">i</text>
+        </view>
+        <view class="spend-stat-value {{pureMode ? 'is-hidden' : ''}}">{{pendingText}}</view>
+      </view>
+    </view>
+  </view>
+
+  <view class="search collection-search">
+    <text class="search-icon">⌕</text>
+    <input
+      class="search-input"
+      value="{{keyword}}"
+      placeholder="搜索当前页签的名称、系列、角色、备注"
+      placeholder-class="placeholder"
+      confirm-type="search"
+      bindinput="onSearch"
+    />
+    <text wx:if="{{keyword}}" class="collection-search-clear" bindtap="onClearSearch">清空</text>
+  </view>
+
+  <view class="my-items-entry">
+    <view class="my-items-entry-info" bindtap="goMyItems">
+      <view class="my-items-entry-mark">我</view>
+      <view class="flex1">
+        <view class="my-items-entry-title">
+          <text>我的物品</text>
+          <text class="my-items-entry-count">{{customTotal}} 件</text>
+        </view>
+        <view class="my-items-entry-sub">上传图片定义，选择收入模块 · 管理 ›</view>
+      </view>
+    </view>
+    <view class="my-items-entry-add" bindtap="goAddMyItem">＋ 上传</view>
+  </view>
+
+  <scroll-view class="chips filter-chips collection-filters" scroll-x>
+    <picker
+      class="filter-picker"
+      mode="selector"
+      range="{{sortOptions}}"
+      value="{{sortIndex}}"
+      data-field="sort"
+      bindchange="onFilterChange"
+    >
+      <view class="chip sort-chip">排序 · {{sortOptions[sortIndex]}} ▾</view>
+    </picker>
+    <picker
+      class="filter-picker"
+      mode="selector"
+      range="{{yearOptions}}"
+      value="{{yearIndex}}"
+      data-field="year"
+      bindchange="onFilterChange"
+    >
+      <view class="chip {{year !== '全部' ? 'active' : ''}}">年份 · {{year}} ▾</view>
+    </picker>
+    <picker
+      class="filter-picker"
+      mode="selector"
+      range="{{seriesOptions}}"
+      value="{{seriesIndex}}"
+      data-field="series"
+      bindchange="onFilterChange"
+    >
+      <view class="chip {{series !== '全部' ? 'active' : ''}}">系列 · {{series}} ▾</view>
+    </picker>
+    <view class="filter-picker" data-field="character" bindtap="openFilterSheet">
+      <view class="chip {{character !== '全部' ? 'active' : ''}}">角色 · {{characterOptions[characterIndex]}} ▾</view>
+    </view>
+    <view class="filter-picker" data-field="category" bindtap="openFilterSheet">
+      <view class="chip {{category !== '全部' ? 'active' : ''}}">类型 · {{category}} ▾</view>
+    </view>
+    <view wx:if="{{hasFilter}}" class="chip" bindtap="onResetFilters">重置</view>
+  </scroll-view>
+
+  <view wx:if="{{showPayFilter}}" class="pay-filter">
+    <view
+      wx:for="{{payOptions}}"
+      wx:key="key"
+      class="pay-pill {{payFilter === item.key ? 'active' : ''}}"
+      data-key="{{item.key}}"
+      bindtap="onPayFilterChange"
+    >{{item.label}} {{item.count}}</view>
+  </view>
+
+  <view wx:if="{{entries.length || customItems.length}}">
+    <block wx:if="{{active === 'owned'}}">
+      <view class="owned-grid">
+        <block wx:for="{{displayEntries}}" wx:key="key">
+          <view
+            wx:if="{{item.kind === 'custom'}}"
+            class="owned-tile drag-entry {{dragKey === item.key ? 'dragging' : ''}} {{dragOverKey === item.key && dragKey !== item.key ? 'drag-over' : ''}}"
+            data-id="{{item.id}}"
+            data-key="{{item.key}}"
+            data-kind="custom"
+            bindtap="onCardTap"
+            bindlongpress="onCardLongPress"
+            bindtouchmove="onCardDragMove"
+            bindtouchend="onCardDragEnd"
+            bindtouchcancel="onCardDragCancel"
+          >
+            <view class="owned-thumb">
+              <image wx:if="{{item.image}}" src="{{item.image}}" mode="aspectFit" lazy-load />
+              <text wx:else class="thumb-text">我的物品</text>
+              <view class="owned-fav">
+                <paw-icon size="28" />
+              </view>
+              <text class="custom-tag">自定义</text>
+            </view>
+            <view class="owned-info">
+              <view class="owned-name">{{item.name}}</view>
+              <view class="owned-price {{item.priceText === '—' ? 'is-empty' : ''}}">{{item.priceText}}</view>
+            </view>
+          </view>
+          <view
+            wx:else
+            class="owned-tile drag-entry batch-entry {{batchMode ? 'batch-selecting' : ''}} {{item.selected ? 'selected' : ''}} {{dragKey === item.key ? 'dragging' : ''}} {{dragOverKey === item.key && dragKey !== item.key ? 'drag-over' : ''}}"
+            data-id="{{item.id}}"
+            data-key="{{item.key}}"
+            data-kind="{{item.kind}}"
+            bindtap="onCardTap"
+            bindlongpress="onCardLongPress"
+            bindtouchmove="onCardDragMove"
+            bindtouchend="onCardDragEnd"
+            bindtouchcancel="onCardDragCancel"
+          >
+            <view class="owned-thumb">
+              <view wx:if="{{batchMode}}" class="batch-check owned-check {{item.selected ? 'checked' : ''}}"></view>
+              <image wx:if="{{item.image}}" src="{{item.image}}" mode="aspectFit" lazy-load />
+              <text wx:else class="thumb-text">{{item.character}}</text>
+              <view wx:if="{{!batchMode}}" class="owned-fav" data-id="{{item.itemId}}" catchtap="onToggleFavorite" catchlongpress="noop">
+                <paw-icon active="{{item.isFavorite}}" size="28" />
+              </view>
+              <text wx:if="{{item.awaitingArrival}}" class="awaiting-tag">{{item.awaitingArrivalText}}</text>
+              <text wx:if="{{item.isPending}}" class="flag-pending">✈</text>
+            </view>
+            <view class="owned-info">
+              <view class="owned-name">{{item.name}}</view>
+              <view class="owned-price {{item.priceText === '—' ? 'is-empty' : ''}}">{{item.priceText}}</view>
+            </view>
+          </view>
+        </block>
+      </view>
+    </block>
+
+    <block wx:elif="{{active === 'wish'}}">
+      <block wx:for="{{displayEntries}}" wx:key="key">
+        <view
+          wx:if="{{item.kind === 'custom'}}"
+          class="record-card drag-entry {{dragKey === item.key ? 'dragging' : ''}} {{dragOverKey === item.key && dragKey !== item.key ? 'drag-over' : ''}}"
+          data-id="{{item.id}}"
+          data-key="{{item.key}}"
+          data-kind="custom"
+          bindtap="onCardTap"
+          bindlongpress="onCardLongPress"
+          bindtouchmove="onCardDragMove"
+          bindtouchend="onCardDragEnd"
+          bindtouchcancel="onCardDragCancel"
+        >
+          <view class="record-thumb">
+            <image wx:if="{{item.image}}" src="{{item.image}}" mode="aspectFit" />
+            <text wx:else class="thumb-text">我的物品</text>
+            <text class="custom-tag">自定义</text>
+          </view>
+          <view class="record-main">
+            <view class="row-between">
+              <view class="record-title flex1">{{item.name}}</view>
+              <view class="fav-btn-inline">
+                <paw-icon size="30" />
+              </view>
+            </view>
+            <view class="record-meta">{{item.note || '自定义物品 · 仅本机可见'}}</view>
+            <view class="record-price">{{item.priceText}}</view>
+            <view class="record-meta">仅本机保存 · 不进入官方图鉴</view>
+            <view class="record-actions">
+              <view class="action-link">编辑</view>
+            </view>
+          </view>
+        </view>
+        <view
+          wx:else
+          class="record-card drag-entry batch-entry {{batchMode ? 'batch-selecting' : ''}} {{item.selected ? 'selected' : ''}} {{dragKey === item.key ? 'dragging' : ''}} {{dragOverKey === item.key && dragKey !== item.key ? 'drag-over' : ''}}"
+          data-item="{{item.itemId}}"
+          data-key="{{item.key}}"
+          data-kind="{{item.kind}}"
+          bindtap="onCardTap"
+          bindlongpress="onCardLongPress"
+          bindtouchmove="onCardDragMove"
+          bindtouchend="onCardDragEnd"
+          bindtouchcancel="onCardDragCancel"
+        >
+          <view class="record-thumb">
+            <view wx:if="{{batchMode}}" class="batch-check thumb-check {{item.selected ? 'checked' : ''}}"></view>
+            <image wx:if="{{item.image}}" src="{{item.image}}" mode="aspectFit" />
+            <text wx:else class="thumb-text">{{item.character}}</text>
+            <text wx:if="{{item.isPending}}" class="flag-pending">✈</text>
+          </view>
+          <view class="record-main">
+            <view class="row-between">
+              <view class="record-title flex1">{{item.name}}</view>
+              <view
+                wx:if="{{!batchMode}}"
+                class="fav-btn-inline"
+                catchtap="onToggleFavorite"
+                catchlongpress="noop"
+                data-id="{{item.itemId}}"
+              >
+                <paw-icon active size="30" />
+              </view>
+            </view>
+            <view class="record-meta">{{item.series}} · {{item.year}}</view>
+            <view class="record-price">{{item.priceText}}</view>
+            <view class="record-meta">
+              预算 {{item.budgetText}}
+              <text wx:if="{{item.isOwned}}" style="margin-left: 8rpx;">· 我已拥有</text>
+            </view>
+            <view wx:if="{{!batchMode}}" class="record-actions" catchlongpress="noop">
+              <view class="action-link" catchtap="onEditBudget" data-id="{{item.itemId}}">设置预算</view>
+            </view>
+          </view>
+        </view>
+      </block>
+    </block>
+
+    <block wx:else>
+      <block wx:for="{{displayEntries}}" wx:key="key">
+        <view
+          wx:if="{{item.kind === 'custom'}}"
+          class="record-card drag-entry {{dragKey === item.key ? 'dragging' : ''}} {{dragOverKey === item.key && dragKey !== item.key ? 'drag-over' : ''}}"
+          data-id="{{item.id}}"
+          data-key="{{item.key}}"
+          data-kind="custom"
+          bindtap="onCardTap"
+          bindlongpress="onCardLongPress"
+          bindtouchmove="onCardDragMove"
+          bindtouchend="onCardDragEnd"
+          bindtouchcancel="onCardDragCancel"
+        >
+          <view class="record-thumb">
+            <image wx:if="{{item.image}}" src="{{item.image}}" mode="aspectFit" />
+            <text wx:else class="thumb-text">我的物品</text>
+            <text class="custom-tag">自定义</text>
+          </view>
+          <view class="record-main">
+            <view class="row-between">
+              <view class="record-title flex1">{{item.name}}</view>
+              <view class="fav-btn-inline">
+                <paw-icon size="30" />
+              </view>
+              <text class="status-pill {{item.statusClass}}">{{item.statusLabel}}</text>
+            </view>
+            <view class="record-meta">{{item.note || '自定义物品 · 仅本机可见'}}</view>
+            <view class="record-price">{{item.priceText}}</view>
+            <view class="record-actions">
+              <view class="action-link">编辑</view>
+            </view>
+          </view>
+        </view>
+        <view
+          wx:else
+          class="record-card drag-entry batch-entry {{item.isOwned ? 'card-owned' : ''}} {{batchMode ? 'batch-selecting' : ''}} {{item.selected ? 'selected' : ''}} {{dragKey === item.key ? 'dragging' : ''}} {{dragOverKey === item.key && dragKey !== item.key ? 'drag-over' : ''}}"
+          data-id="{{item.id}}"
+          data-item="{{item.itemId}}"
+          data-key="{{item.key}}"
+          data-kind="{{item.kind}}"
+          bindtap="onCardTap"
+          bindlongpress="onCardLongPress"
+          bindtouchmove="onCardDragMove"
+          bindtouchend="onCardDragEnd"
+          bindtouchcancel="onCardDragCancel"
+        >
+          <view class="record-thumb" catchtap="goDetail" data-item="{{item.itemId}}" data-key="{{item.key}}">
+            <text
+              wx:if="{{item.pendingBalanceText}}"
+              class="pending-balance-tag {{item.pendingState === 'settled' ? 'settled' : 'partial'}}"
+            >{{item.pendingBalanceText}}</text>
+            <view wx:if="{{batchMode}}" class="batch-check thumb-check {{item.selected ? 'checked' : ''}}"></view>
+            <image wx:if="{{item.image}}" src="{{item.image}}" mode="aspectFit" />
+            <text wx:else class="thumb-text">{{item.character}}</text>
+          </view>
+          <view class="record-main">
+            <view class="row-between">
+              <view class="record-title flex1">{{item.name}}</view>
+              <view
+                wx:if="{{!batchMode}}"
+                class="fav-btn-inline"
+                catchtap="onToggleFavorite"
+                catchlongpress="noop"
+                data-id="{{item.itemId}}"
+              >
+                <paw-icon active="{{item.isFavorite}}" size="30" />
+              </view>
+              <text class="status-pill {{item.statusClass}}">{{item.statusLabel}}</text>
+            </view>
+            <view class="record-meta">
+              {{item.character}} · {{item.dateLabel}} {{item.dateText}}
+              <text wx:if="{{item.priority}}"> · 优先级 {{item.priority}}</text>
+            </view>
+            <view class="record-price">{{item.priceText}}</view>
+            <view wx:if="{{item.pendingBreakdownText}}" class="record-meta">{{item.pendingBreakdownText}}</view>
+            <view wx:if="{{!batchMode}}" class="record-actions" catchlongpress="noop">
+              <view
+                wx:if="{{active === 'pending'}}"
+                class="action-link"
+                catchtap="advance"
+                data-id="{{item.id}}"
+                data-to="owned"
+              >标记已拥有</view>
+              <view
+                wx:if="{{active === 'owned'}}"
+                class="action-link"
+                catchtap="advance"
+                data-id="{{item.id}}"
+                data-to="sold"
+              >标记已卖出</view>
+              <view class="action-link" catchtap="goEdit" data-id="{{item.id}}">编辑</view>
+            </view>
+          </view>
+        </view>
+      </block>
+    </block>
+
+    <view wx:if="{{!entries.length && customItems.length}}" class="custom-only-empty">
+      <text>{{searching ? '官方图鉴里没有匹配的条目' : '当前页签还没有官方图鉴条目'}}</text>
+      <text class="custom-only-link" bindtap="goCatalog">去图鉴看看 ›</text>
+    </view>
+  </view>
+
+  <view wx:else class="empty">
+    <block wx:if="{{facetsActive || searching}}">
+      <view class="empty-title">没有符合筛选的内容</view>
+      <view>换个筛选或搜索词，或重置后查看全部</view>
+      <view class="empty-action">
+        <view class="btn btn-ghost btn-small" bindtap="onResetFilters">重置筛选</view>
+      </view>
+    </block>
+    <block wx:else>
+      <view class="empty-title">这里还没有内容</view>
+      <view wx:if="{{active === 'wish'}}">去图鉴点爪印收藏喜欢的单品</view>
+      <view wx:else>去图鉴里挑一件，记录待到货或已拥有</view>
+      <view class="empty-action">
+        <view class="btn btn-primary btn-small" bindtap="goCatalog">去图鉴看看</view>
+      </view>
+    </block>
+  </view>
+
+  <view wx:if="{{batchMode && entries.length}}" class="batch-bar">
+    <view class="batch-bar-head">
+      <view class="batch-select-all" bindtap="onBatchSelectAll">
+        <view class="batch-check {{allSelected ? 'checked' : ''}}"></view>
+        <text>{{allSelected ? '取消全选' : '全选'}}</text>
+      </view>
+      <text class="batch-count">已选 {{selectedCount}}</text>
+      <text class="batch-done" bindtap="onToggleBatchMode">完成</text>
+    </view>
+    <scroll-view class="batch-actions" scroll-x>
+      <block wx:if="{{active === 'pending'}}">
+        <view class="batch-action {{selectedCount ? '' : 'disabled'}}" bindtap="onBatchArrive">批量到货</view>
+        <view class="batch-action {{selectedCount ? '' : 'disabled'}}" bindtap="onBatchSettle">批量付清尾款</view>
+        <view class="batch-action {{selectedCount ? '' : 'disabled'}}" bindtap="onBatchFavorite">{{favoriteActionLabel}}</view>
+        <view class="batch-action batch-action-danger {{selectedCount ? '' : 'disabled'}}" bindtap="onBatchDelete">批量删除</view>
+      </block>
+      <block wx:if="{{active === 'owned'}}">
+        <view class="batch-action {{selectedCount ? '' : 'disabled'}}" bindtap="onBatchFavorite">{{favoriteActionLabel}}</view>
+        <view class="batch-action batch-action-danger {{selectedCount ? '' : 'disabled'}}" bindtap="onBatchDelete">批量删除</view>
+      </block>
+      <block wx:if="{{active === 'wish'}}">
+        <view class="batch-action {{selectedCount ? '' : 'disabled'}}" bindtap="onBatchMarkOwned">批量标记已拥有</view>
+        <view class="batch-action {{selectedCount ? '' : 'disabled'}}" bindtap="onBatchFavorite">取消收藏</view>
+      </block>
+      <block wx:if="{{active === 'sold'}}">
+        <view class="batch-action {{selectedCount ? '' : 'disabled'}}" bindtap="onBatchFavorite">{{favoriteActionLabel}}</view>
+        <view class="batch-action batch-action-danger {{selectedCount ? '' : 'disabled'}}" bindtap="onBatchDelete">批量删除</view>
+      </block>
+    </scroll-view>
+  </view>
+
+  <view
+    wx:if="{{dragKey}}"
+    class="drag-ghost"
+    style="left: {{ghostX}}px; top: {{ghostY}}px;"
+  >
+    <image wx:if="{{ghostImage}}" src="{{ghostImage}}" mode="aspectFit" />
+    <text wx:else class="drag-ghost-text">{{ghostText}}</text>
+  </view>
+
+  <view wx:if="{{filterSheet}}" class="picker-sheet-layer">
+    <view class="picker-sheet-mask" bindtap="closeFilterSheet" catchtouchmove="noop"></view>
+    <view class="picker-sheet-panel">
+      <view class="picker-sheet-head">
+        <text class="picker-sheet-title">{{filterSheetTitle}}</text>
+        <text class="picker-sheet-close" bindtap="closeFilterSheet">取消</text>
+      </view>
+      <scroll-view class="picker-sheet-body" scroll-y>
+        <view class="picker-sheet-grid">
+          <view
+            wx:for="{{filterSheetOptions}}"
+            wx:key="value"
+            class="picker-sheet-option {{filterSheetValue === item.value ? 'active' : ''}}"
+            data-value="{{item.value}}"
+            bindtap="onPickFilterOption"
+          >{{item.label}}</view>
+        </view>
+      </scroll-view>
+    </view>
+  </view>
+  <back-top visible="{{showBackTop && !batchMode}}" bottom="{{140}}" />
+</view>

@@ -1,0 +1,11 @@
+<view
+  wx:if="{{visible}}"
+  class="back-top"
+  style="bottom: calc({{bottom}}rpx + env(safe-area-inset-bottom));"
+  catchtap="onTap"
+  hover-class="back-top-hover"
+  aria-role="button"
+  aria-label="返回顶部"
+>
+  <view class="back-top-arrow"></view>
+</view>

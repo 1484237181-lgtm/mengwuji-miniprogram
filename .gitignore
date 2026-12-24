@@ -11,3 +11,10 @@ project.private.config.json
 *.log
 tools/cutout-tool/.work/
 tools/cutout-tool/output/
+*.db
+*.db-shm
+*.db-wal
+.tmp-*.js
+admin/backup/
+admin/uploads/
+admin/public/

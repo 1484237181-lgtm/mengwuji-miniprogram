@@ -1,0 +1,452 @@
+.edit-page {
+  min-height: 100vh;
+  padding: 16rpx 24rpx calc(150rpx + env(safe-area-inset-bottom));
+}
+
+/* 我拥有 / 待到货：铺满一屏，不出现页面滚动 */
+.edit-page-fill {
+  height: 100vh;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+}
+
+.edit-page-fill .edit-hero,
+.edit-page-fill .edit-segment {
+  flex-shrink: 0;
+}
+
+.edit-page-fill .edit-card {
+  flex: 1 0 auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+}
+
+/* 字段保持自然间距，只把补充信息固定在卡片底部 */
+.edit-page-fill .edit-attach-row {
+  margin-top: auto;
+  padding-top: 16rpx;
+  border-top: 1rpx solid #F1EBE2;
+}
+
+/* 输入时恢复自然滚动，避免键盘弹出后下方字段无法触达 */
+.edit-page-fill.edit-keyboard {
+  height: auto;
+  min-height: 100vh;
+  overflow: visible;
+  display: block;
+}
+
+.edit-page-fill.edit-keyboard .edit-card {
+  flex: none;
+  display: block;
+}
+
+.edit-hero {
+  display: flex;
+  align-items: center;
+  background: #FFFFFF;
+  border: 1rpx solid #EFE7DC;
+  border-radius: 20rpx;
+  padding: 14rpx 18rpx;
+  margin-bottom: 12rpx;
+}
+
+.edit-thumb {
+  width: 76rpx;
+  height: 76rpx;
+  border-radius: 14rpx;
+  background: #F8F4EE;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  overflow: hidden;
+}
+
+.edit-thumb image {
+  width: 100%;
+  height: 100%;
+}
+
+.edit-thumb .thumb-text {
+  font-size: 22rpx;
+}
+
+.edit-hero-main {
+  flex: 1;
+  min-width: 0;
+  margin-left: 14rpx;
+}
+
+.edit-hero-title {
+  font-size: 26rpx;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.edit-hero-meta {
+  font-size: 20rpx;
+  color: #8B7C6D;
+  margin-top: 4rpx;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.edit-hero .status-pill {
+  margin-left: 10rpx;
+  flex-shrink: 0;
+}
+
+.edit-segment {
+  display: flex;
+  background: #F1ECE4;
+  border-radius: 16rpx;
+  padding: 4rpx;
+  margin-bottom: 12rpx;
+}
+
+.edit-segment-item {
+  flex: 1;
+  text-align: center;
+  padding: 10rpx 0;
+  border-radius: 12rpx;
+  font-size: 24rpx;
+  color: #8B7C6D;
+}
+
+.edit-segment-item.active {
+  background: #FFFFFF;
+  color: #3F3228;
+  font-weight: 600;
+  box-shadow: 0 2rpx 6rpx rgba(74, 58, 45, 0.06);
+}
+
+.edit-card {
+  background: #FFFFFF;
+  border: 1rpx solid #EFE7DC;
+  border-radius: 24rpx;
+  padding: 18rpx 18rpx 16rpx;
+  margin-bottom: 12rpx;
+  box-shadow: 0 2rpx 10rpx rgba(74, 58, 45, 0.035);
+}
+
+.edit-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 14rpx;
+}
+
+.edit-field {
+  margin-bottom: 14rpx;
+  min-width: 0;
+}
+
+.edit-field-last {
+  margin-bottom: 0;
+}
+
+.edit-field-wide {
+  grid-column: span 2;
+}
+
+.edit-label {
+  font-size: 21rpx;
+  color: #8B7C6D;
+  margin-bottom: 6rpx;
+}
+
+.edit-input,
+.edit-picker {
+  width: 100%;
+  height: 66rpx;
+  line-height: 66rpx;
+  background: #FAF7F2;
+  border: 1rpx solid #EBE2D6;
+  border-radius: 14rpx;
+  padding: 0 16rpx;
+  font-size: 26rpx;
+  color: #3F3228;
+}
+
+.edit-picker-empty {
+  color: #B4A696;
+}
+
+.edit-calc {
+  margin-bottom: 14rpx;
+  padding: 12rpx 16rpx;
+  border-radius: 14rpx;
+  background: #F8F4EE;
+}
+
+.edit-calc-line {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.edit-calc-item {
+  display: flex;
+  align-items: baseline;
+  gap: 8rpx;
+  margin-right: 20rpx;
+}
+
+.edit-calc-label {
+  font-size: 21rpx;
+  color: #8B7C6D;
+}
+
+.edit-calc-value {
+  font-size: 26rpx;
+  font-weight: 700;
+  color: #B5654A;
+}
+
+.edit-calc-balance {
+  color: #A65F3D;
+}
+
+.edit-calc-settled {
+  padding: 2rpx 14rpx;
+  border-radius: 999rpx;
+  background: #F1ECE4;
+  color: #8B7C6D;
+  font-size: 20rpx;
+}
+
+.edit-calc-note {
+  margin-top: 4rpx;
+  font-size: 20rpx;
+  color: #8B7C6D;
+}
+
+.edit-info {
+  margin-left: auto;
+  width: 30rpx;
+  height: 30rpx;
+  line-height: 26rpx;
+  text-align: center;
+  border: 1rpx solid #D8C9B7;
+  border-radius: 50%;
+  color: #8B7C6D;
+  font-size: 18rpx;
+  flex-shrink: 0;
+}
+
+.edit-option-block {
+  margin-bottom: 14rpx;
+}
+
+.edit-chip-row {
+  display: flex;
+  gap: 8rpx;
+}
+
+.edit-chip {
+  flex: 1;
+  min-width: 0;
+  padding: 12rpx 2rpx;
+  border-radius: 12rpx;
+  background: #FAF7F2;
+  border: 1rpx solid #EBE2D6;
+  color: #8B7C6D;
+  font-size: 21rpx;
+  line-height: 1.2;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.edit-chip.active {
+  background: #4A3A2D;
+  border-color: #4A3A2D;
+  color: #FFFFFF;
+  font-weight: 600;
+}
+
+.edit-attach-row {
+  display: flex;
+  gap: 10rpx;
+  margin-top: 2rpx;
+}
+
+.edit-attach-btn {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 10rpx 14rpx;
+  border-radius: 14rpx;
+  background: #FAF7F2;
+  border: 1rpx solid #EFE7DC;
+}
+
+.edit-attach-label {
+  font-size: 20rpx;
+  color: #8B7C6D;
+}
+
+.edit-attach-value {
+  margin-top: 2rpx;
+  font-size: 23rpx;
+  color: #3F3228;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.edit-action-bar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+  padding: 14rpx 24rpx calc(14rpx + env(safe-area-inset-bottom));
+  background: #FFFFFF;
+  border-top: 1rpx solid #EFE7DC;
+}
+
+.edit-action-bar .btn {
+  height: 76rpx;
+  font-size: 26rpx;
+  padding: 0 20rpx;
+}
+
+.edit-bar-delete {
+  flex-shrink: 0;
+  padding: 0 8rpx;
+  font-size: 24rpx;
+  line-height: 76rpx;
+  color: #B5654A;
+}
+
+.edit-bar-save {
+  flex: 1.5;
+}
+
+.edit-bar-advance {
+  flex: 1.3;
+}
+
+.sheet-layer {
+  position: fixed;
+  left: 0;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  z-index: 200;
+  display: flex;
+  align-items: flex-end;
+}
+
+.sheet-mask {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  background: rgba(45, 32, 22, 0.45);
+}
+
+.sheet-panel {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  background: #FFFFFF;
+  border-radius: 28rpx 28rpx 0 0;
+  padding: 24rpx 24rpx calc(24rpx + env(safe-area-inset-bottom));
+  box-shadow: 0 -12rpx 40rpx rgba(45, 32, 22, 0.16);
+}
+
+.sheet-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16rpx;
+}
+
+.sheet-title {
+  font-size: 30rpx;
+  font-weight: 700;
+  color: #3F3228;
+}
+
+.sheet-cancel {
+  font-size: 24rpx;
+  color: #8B7C6D;
+  padding: 6rpx 8rpx;
+}
+
+.sheet-stars {
+  display: flex;
+  justify-content: center;
+  gap: 18rpx;
+  padding: 18rpx 0 8rpx;
+}
+
+.sheet-star {
+  font-size: 64rpx;
+  color: #D8C9B7;
+  line-height: 1;
+}
+
+.sheet-star.on {
+  color: #D9A55C;
+}
+
+.sheet-hint {
+  text-align: center;
+  font-size: 24rpx;
+  color: #8B7C6D;
+  margin-bottom: 16rpx;
+}
+
+.sheet-textarea {
+  width: 100%;
+  height: 220rpx;
+  min-height: 220rpx;
+  background: #FAF7F2;
+  border: 1rpx solid #EBE2D6;
+  border-radius: 16rpx;
+  padding: 16rpx 18rpx;
+  font-size: 27rpx;
+  line-height: 1.5;
+}
+
+.sheet-count {
+  text-align: right;
+  font-size: 20rpx;
+  color: #B4A696;
+  margin-top: 6rpx;
+}
+
+.sheet-actions {
+  display: flex;
+  gap: 14rpx;
+  margin-top: 14rpx;
+}
+
+.sheet-actions .btn {
+  height: 76rpx;
+  font-size: 26rpx;
+}
+
+.sheet-clear {
+  flex: 0.7;
+}
+
+.sheet-save {
+  flex: 1.3;
+}

@@ -1,0 +1,165 @@
+/* pages/series/index.wxss */
+.series-swiper {
+  height: 340rpx;
+  border-radius: 24rpx;
+  overflow: hidden;
+  margin-bottom: 16rpx;
+  background: #FFFFFF;
+  border: 1rpx solid #EFE7DC;
+  box-shadow: 0 2rpx 10rpx rgba(74, 58, 45, 0.035);
+}
+
+.series-slide {
+  height: 340rpx;
+  background: #FFFFFF;
+}
+
+.series-slide-media {
+  height: 250rpx;
+  background: #F8F4EE;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.series-slide-media image {
+  width: 100%;
+  height: 100%;
+}
+
+.series-media-fallback,
+.series-hero-fallback {
+  width: 100%;
+  height: 100%;
+  min-height: 200rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0.32;
+  filter: blur(0.5rpx);
+}
+
+.series-slide-caption {
+  padding: 8rpx 20rpx 14rpx;
+}
+
+.year-nav {
+  white-space: nowrap;
+  padding: 12rpx 0;
+  position: sticky;
+  top: 0;
+  z-index: 6;
+  background: #FAF7F2;
+}
+
+.current-topic {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  padding: 16rpx 20rpx;
+  margin-bottom: 10rpx;
+  background: #FFFFFF;
+  border: 1rpx solid #EFE7DC;
+  border-radius: 20rpx;
+}
+
+.current-topic-kicker {
+  margin-right: 12rpx;
+  padding: 2rpx 10rpx;
+  border-radius: 999rpx;
+  background: #F4EFE7;
+  color: #8B7C6D;
+  font-size: 20rpx;
+}
+
+.current-topic-name {
+  font-size: 28rpx;
+  font-weight: 600;
+}
+
+.current-topic-ja {
+  margin-left: 10rpx;
+  color: #8B7C6D;
+  font-size: 20rpx;
+}
+
+.year-nav-label {
+  display: inline-block;
+  margin-right: 12rpx;
+  font-size: 22rpx;
+  color: #8B7C6D;
+}
+
+.year-chip {
+  display: inline-block;
+  padding: 8rpx 22rpx;
+  margin-right: 10rpx;
+  border-radius: 999rpx;
+  background: #FFFFFF;
+  border: 1rpx solid #EBE2D6;
+  color: #8B7C6D;
+  font-size: 24rpx;
+}
+
+.year-chip.active {
+  background: #4A3A2D;
+  border-color: #4A3A2D;
+  color: #FFFFFF;
+}
+
+.year-group {
+  padding-top: 4rpx;
+}
+
+.year-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin: 24rpx 0 12rpx;
+  font-size: 30rpx;
+  font-weight: 700;
+  color: #3F3228;
+}
+
+.lottery-meta {
+  padding: 18rpx 20rpx;
+  margin-bottom: 10rpx;
+  background: #FFFFFF;
+  border: 1rpx solid #EFE7DC;
+  border-radius: 20rpx;
+}
+
+.lottery-row {
+  display: flex;
+  align-items: baseline;
+  margin-bottom: 8rpx;
+}
+
+.lottery-kicker {
+  width: 120rpx;
+  flex-shrink: 0;
+  color: #8B7C6D;
+  font-size: 22rpx;
+}
+
+.lottery-value {
+  flex: 1;
+  font-size: 26rpx;
+  line-height: 1.4;
+  word-break: break-all;
+}
+
+.lottery-progress {
+  margin-top: 14rpx;
+}
+
+
+.theme-link {
+  color: #8A6548;
+}
+
+.theme-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8rpx 16rpx;
+}

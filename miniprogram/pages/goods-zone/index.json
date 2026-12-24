@@ -1,0 +1,7 @@
+{
+  "navigationBarTitleText": "普通商品专区",
+  "usingComponents": {
+    "paw-icon": "/components/paw-icon/index",
+    "back-top": "/components/back-top/index"
+  }
+}

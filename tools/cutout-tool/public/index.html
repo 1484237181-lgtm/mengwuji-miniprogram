@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>萌物集 · 抠图小工具</title>
+  <link rel="stylesheet" href="/app.css">
+</head>
+<body>
+  <header class="topbar">
+    <h1>萌物集 · 抠图小工具</h1>
+    <p>上传商品拼图或粘贴网页抓取内容图片 → AI 抠图并自动识别名称/价格/角色/类型 → 批量导出</p>
+  </header>
+
+  <main>
+    <div id="errorNotice" class="notice error hidden"></div>
+
+    <section id="uploadPanel" class="panel upload-panel">
+      <div class="url-fetch" id="urlFetch">
+        <div class="url-fetch-head">
+          <b>从商品网页抓取内容图片</b>
+          <small>粘贴商品页面地址，返回页面里的全部图片（含懒加载、CSS 背景图与常见图片格式）；抓取后把图片拖到下方抠图框即可开始识别。</small>
+        </div>
+        <div class="url-fetch-row">
+          <input type="url" id="pageUrlInput" placeholder="https://example.com/product/..." autocomplete="off" spellcheck="false">
+          <button class="btn accent" id="fetchPageBtn" type="button">抓取图片</button>
+        </div>
+        <div id="fetchPageStatus" class="fetch-status muted"></div>
+        <div id="fetchedGrid" class="fetched-grid hidden"></div>
+      </div>
+      <div class="mode-switch" id="modeSwitch">
+        <label class="mode-card">
+          <input type="radio" name="workMode" value="auto" checked>
+          <span><b>模式 A · 自动模式</b><small>自动识别全部区块，全部默认生成右侧卡片</small></span>
+        </label>
+        <label class="mode-card">
+          <input type="radio" name="workMode" value="manual">
+          <span><b>模式 B · 手动框选模式</b><small>先识别候选框；点击候选框才生成卡片，可勾选多个候选框合并成一个商品</small></span>
+        </label>
+      </div>
+      <div id="dropzone" class="dropzone" role="button" tabindex="0">
+        <div class="dz-icon">+</div>
+        <div class="dz-title">拖入或点击选择一张商品拼图</div>
+        <div class="dz-sub">支持 JPG / PNG / WebP，最大 30MB；透明底 PNG/WebP 会自动铺白底后识别抠图；也可把上方抓取的网页图片拖到这里，或直接拖入网页地址抓取图片</div>
+        <input type="file" id="fileInput" accept="image/jpeg,image/png,image/webp" hidden>
+      </div>
+    </section>
+
+    <section id="progressPanel" class="panel progress-panel hidden">
+      <div class="spinner"></div>
+      <div id="progressText" class="progress-text">正在上传图片…</div>
+      <div class="progress-track"><div id="progressBar" class="progress-bar"></div></div>
+      <div id="progressHint" class="muted progress-hint">上传完成后会并行进行 AI 识别与抠图，通常需要几秒到十几秒</div>
+    </section>
+
+    <section id="resultsPanel" class="results hidden">
+      <div class="results-head">
+        <div>
+          <h2>检测结果</h2>
+          <div id="resultsSummary" class="muted"></div>
+        </div>
+        <div class="toolbar">
+          <button class="btn" id="selectAllBtn" type="button">全选</button>
+          <button class="btn" id="selectNoneBtn" type="button">全不选</button>
+          <button class="btn hidden" id="unmergeBtn" type="button" disabled>撤销合并</button>
+          <button class="btn accent hidden" id="mergeBtn" type="button" disabled>合并区块</button>
+          <button class="btn accent" id="manualBtn" type="button">手动补框</button>
+          <button class="btn" id="resetBtn" type="button">换一张图</button>
+        </div>
+      </div>
+
+      <div id="notice" class="notice hidden"></div>
+      <details id="filteredDetails" class="filtered-details hidden"></details>
+      <div id="exportResult" class="notice ok hidden"></div>
+
+      <div class="results-body">
+        <div class="panel image-panel">
+          <div id="imageWrap" class="image-wrap">
+            <img id="sourceImg" alt="原图">
+            <div id="overlay" class="overlay"></div>
+            <div id="drawBox" class="draw-box hidden"></div>
+          </div>
+          <div id="imageHint" class="muted image-hint">带编号的框是识别到的区域，点击右侧方块勾选要导出的商品</div>
+        </div>
+
+        <div class="panel tiles-panel">
+          <div id="tileGrid" class="tile-grid"></div>
+        </div>
+      </div>
+
+      <div class="panel meta-panel">
+        <div class="meta-head">
+          <h3>导出信息 <span class="muted">用于后台导入预填待审核草稿</span></h3>
+          <span id="backendMetaStatus" class="meta-status"></span>
+        </div>
+        <div class="meta-global">
+          <div class="meta-field">
+            <label>角色方式</label>
+            <div class="meta-mode">
+              <label><input type="radio" name="characterMode" value="uniform" /> 本次统一角色</label>
+              <label><input type="radio" name="characterMode" value="per-item" checked /> 每张单独识别/选择</label>
+            </div>
+          </div>
+          <div class="meta-field" id="uniformCharacterField">
+            <label>统一角色（读取后台角色库）</label>
+            <select id="uniformCharacter">
+              <option value="">不填写（稍后后台补）</option>
+            </select>
+          </div>
+          <div class="meta-field">
+            <label>类型方式</label>
+            <div class="meta-mode">
+              <label><input type="radio" name="categoryMode" value="uniform" /> 本次统一类型</label>
+              <label><input type="radio" name="categoryMode" value="per-item" checked /> 每张单独识别/选择</label>
+            </div>
+          </div>
+          <div class="meta-field" id="uniformCategoryField">
+            <label>统一类型（读取后台类型库）</label>
+            <select id="uniformCategory">
+              <option value="">不填写（稍后后台补）</option>
+            </select>
+          </div>
+          <div class="meta-field">
+            <label>名称前缀（可选，所有图片共用）</label>
+            <select id="namePrefixSelect">
+              <option value="">不填写（稍后后台补）</option>
+            </select>
+            <input type="text" id="namePrefix" class="hidden" maxlength="60" placeholder="输入自定义前缀，如：轻松熊 2026 " />
+            <div id="namePrefixHint" class="meta-hint"></div>
+          </div>
+          <div class="meta-field">
+            <label>统一命名后缀（可选，覆盖每张卡片中文名）</label>
+            <input type="text" id="uniformNameSuffix" maxlength="80" placeholder="留空则用每张卡片的中文名" />
+          </div>
+          <div class="meta-field">
+            <label>统一日元（可逐张覆盖）</label>
+            <input type="number" id="uniformPrice" min="0" step="1" placeholder="如：880" />
+          </div>
+        </div>
+        <div id="ocrHint" class="ocr-hint hidden"></div>
+        <div class="meta-tip">
+          上传后会自动识别每件商品的中文名、价格、类型和角色（兜底值可在卡片「识别详情 / 更多」里展开核对）；标准日文名暂时留空不自动填，需要时展开手动补。名称或价格找不到/置信度不足时保持空白，不会写入猜测值或默认值，请手动补充。右侧卡片只展示可直接修改的字段，其他识别详情已折叠。
+          商品框外的普通日文文字一般作为商品名称直接翻译填入；出现「円」时取其前数字作为价格，「名称下一行/后方」的价格会与名称成组；别处的商品描述/说明文字不作为商品名绑定。整张图一般只有一个名称/价格/类型：会用与价格同行或最近的名称判定名称、价格和商品类型，同一张图内所有子框统一生成相同的商品类型和价格；仅有高置信度识别结果才会写入，找不到或不确定时留空（仍可在界面逐张手动修改）。名称/价格文字框会被过滤为文本信息区块（仅用于 OCR 表单回填，不生成商品），按「品名+价格」就近绑定到最近的商品。
+          透明底 PNG/WebP（包括从网页抓取的透明底商品图）会自动铺白底后参与检测、OCR 与抠图，与白底拼图效果一致，最终仍可导出透明底或白底 PNG。
+          带印刷底色的周边（如本子粉色底图）默认开启「保留内部底色」：外部背景仍会抠成透明，只保留框内商品本身的印刷/底图颜色；取消勾选后按普通透明抠图处理。导出与后台导入保持一致。
+          角色识别优先人工词库与文本，其次按预设 HSV 颜色规则（浅棕/白+粉/黄/深棕）、识别样本库、历史审核数据与历史默认角色兜底；可逐张修改。
+          手动框选模式点击候选框会即时生成卡片（不再重复跑局部 OCR）；选中 2 个以上候选框可合并区块，合并后可点「撤销合并」逐步恢复原来的候选框与卡片。
+          回填词库或导出时，会把当前裁切图与修正后的字段存入后台「识别样本库」（滚动保留最近 200 条），供后续同类型图片优化识别。
+          最终名称 = 名称前缀 + 中文名后缀；选择「本次统一类型」或填写「统一命名后缀」时会覆盖每张卡片的对应字段。名称/价格找不到或不确定时保持空白。导出目录附带 manifest.json，后台导入时会统一重新抠图一次，且只生成待审核草稿。
+        </div>
+      </div>
+
+      <div class="panel export-bar">
+        <div class="format-choice">
+          <label class="format-card">
+            <input type="radio" name="bg" value="transparent" checked>
+            <span><b>透明背景 PNG</b><small>适合继续设计、排版</small></span>
+          </label>
+          <label class="format-card">
+            <input type="radio" name="bg" value="white">
+            <span><b>白色背景 PNG</b><small>适合直接放白底页面</small></span>
+          </label>
+        </div>
+        <button class="btn primary" id="exportBtn" type="button" disabled>导出 0 张 PNG</button>
+      </div>
+    </section>
+  </main>
+
+  <script src="/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,79 @@
+<view class="page">
+  <view wx:if="{{banner}}" class="topic-banner">
+    <image src="{{banner}}" mode="aspectFit" />
+  </view>
+  <view wx:elif="{{!isTheme}}" class="topic-hero topic-hero-fallback">
+    <paw-icon size="96" />
+  </view>
+
+  <view class="topic-head">
+    <text class="current-topic-kicker">{{isTheme ? '当前主题' : '当前专题'}}</text>
+    <view class="hero-title">{{title}}</view>
+    <view class="hero-sub">{{subtitle}}</view>
+  </view>
+
+  <view class="search">
+    <text class="search-icon">⌕</text>
+    <input
+      class="search-input"
+      value="{{keyword}}"
+      placeholder="搜索系列 / 日文原名 / 年份 / 类型"
+      placeholder-class="placeholder"
+      confirm-type="search"
+      bindinput="onSearch"
+    />
+    <text wx:if="{{keyword}}" class="muted" bindtap="onClearSearch">清空</text>
+  </view>
+
+  <view class="section-head">
+    <text>系列</text>
+    <text class="muted">{{total}} 个系列</text>
+  </view>
+
+  <block wx:if="{{yearGroups.length}}">
+    <view wx:for="{{yearGroups}}" wx:key="year" class="year-group">
+      <view class="year-head" data-year="{{item.year}}" bindtap="onToggleYear">
+        <text>{{item.year}}</text>
+        <view class="zone-head-right">
+          <text class="muted">{{item.items.length}} 个系列</text>
+          <text class="zone-caret {{item.collapsed ? 'collapsed' : ''}}">▾</text>
+        </view>
+      </view>
+      <block wx:if="{{!item.collapsed}}">
+        <view
+          wx:for="{{item.items}}"
+          wx:for-item="series"
+          wx:key="id"
+          class="series-row"
+          data-id="{{series.id}}"
+          bindtap="goSeries"
+        >
+          <view class="series-thumb">
+            <image wx:if="{{series.image}}" src="{{series.image}}" mode="aspectFit" />
+            <view wx:else class="series-thumb-fallback">
+              <paw-icon size="64" />
+            </view>
+          </view>
+          <view class="flex1">
+            <view class="card-title">{{series.name}}</view>
+            <view wx:if="{{series.nameJa}}" class="card-meta">{{series.nameJa}}</view>
+            <view class="card-meta">
+              {{series.year}}<text wx:if="{{series.category}}"> · {{series.category}}</text> · {{series.itemCount}} 件
+            </view>
+          </view>
+          <text class="muted">›</text>
+        </view>
+      </block>
+    </view>
+  </block>
+
+  <view wx:else class="empty">
+    <view class="empty-title">{{isTheme ? '该主题下还没有系列' : '该专题下还没有系列'}}</view>
+    <view>{{isTheme ? '请在系列信息里填写主题' : '可在后台「系列」信息里选择所属专题'}}</view>
+  </view>
+
+  <view class="footer-note">
+    {{isTheme ? '该主题汇总所有标注此主题的系列，按年份归组；非故事主题不出现在系列专区，仅从系列主题入口进入。' : '专题收录历年企划系列；同一专题下的第1弹、第2弹各建一个系列即可归组。'}}
+  </view>
+  <back-top visible="{{showBackTop}}" bottom="{{48}}" />
+</view>

@@ -1,0 +1,7 @@
+<view class="paw {{active ? 'active' : ''}} {{tone === 'light' ? 'light' : ''}}" style="width: {{size}}rpx; height: {{size}}rpx;">
+  <view class="paw-pad"></view>
+  <view class="paw-toe paw-toe-1"></view>
+  <view class="paw-toe paw-toe-2"></view>
+  <view class="paw-toe paw-toe-3"></view>
+  <view class="paw-toe paw-toe-4"></view>
+</view>

@@ -1,0 +1,72 @@
+<view class="page ci-page">
+  <view class="ci-card">
+    <view class="ci-image-box" bindtap="onChooseImage">
+      <image wx:if="{{previewImage}}" class="ci-image" src="{{previewImage}}" mode="aspectFit" />
+      <view wx:else class="ci-image-empty">
+        <text class="ci-image-plus">＋</text>
+        <text class="ci-image-label">上传物品图片</text>
+        <text class="ci-image-hint">从相册或相机选择一张图片</text>
+      </view>
+    </view>
+    <view wx:if="{{previewImage}}" class="ci-image-change" bindtap="onChooseImage">点击更换图片</view>
+
+    <view class="ci-field">
+      <view class="ci-label">收入模块 <text class="ci-required">*</text></view>
+      <view class="ci-status-row">
+        <view
+          wx:for="{{statusOptions}}"
+          wx:key="key"
+          class="ci-status-pill {{status === item.key ? 'active' : ''}}"
+          data-key="{{item.key}}"
+          bindtap="onSelectStatus"
+        >{{item.label}}</view>
+      </view>
+      <view class="ci-status-hint">选择后会显示在收藏页对应页签</view>
+    </view>
+
+    <view class="ci-field">
+      <view class="ci-label">名称 <text class="ci-required">*</text></view>
+      <input
+        class="ci-input"
+        value="{{name}}"
+        maxlength="40"
+        placeholder="例如：我的轻松熊挂件"
+        placeholder-class="placeholder"
+        bindinput="onNameInput"
+      />
+    </view>
+
+    <view class="ci-field">
+      <view class="ci-label">价格（选填）</view>
+      <input
+        class="ci-input"
+        type="digit"
+        value="{{price}}"
+        maxlength="12"
+        placeholder="例如：129"
+        placeholder-class="placeholder"
+        bindinput="onPriceInput"
+      />
+    </view>
+
+    <view class="ci-field">
+      <view class="ci-label">备注</view>
+      <textarea
+        class="ci-textarea"
+        value="{{note}}"
+        maxlength="200"
+        placeholder="可填写款式、入手时间等，仅自己可见"
+        placeholder-class="placeholder"
+        auto-height
+        bindinput="onNoteInput"
+      />
+    </view>
+
+    <view class="ci-private">图片缓存于本机微信账号目录，清除小程序缓存或更换设备后不会跟随。</view>
+  </view>
+
+  <view class="ci-actions">
+    <view class="btn btn-primary {{saving ? 'ci-disabled' : ''}}" bindtap="onSave">{{saving ? '保存中…' : '保存物品'}}</view>
+    <view wx:if="{{isEdit}}" class="btn btn-ghost ci-delete" bindtap="onDelete">删除物品</view>
+  </view>
+</view>

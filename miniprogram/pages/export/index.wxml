@@ -1,0 +1,217 @@
+<page-meta page-style="{{pageStyle}}"></page-meta>
+<view class="page export-page" bindtouchmove="onPageTouchMove" bindtouchend="onPageTouchEnd" bindtouchcancel="onPageTouchCancel">
+  <view class="hero">
+    <view class="hero-title">导出图片</view>
+    <view class="hero-sub">{{seriesMode ? '把整个系列整理成一张干净的长图' : '把收藏整理成一张干净的长图'}}</view>
+  </view>
+
+  <view class="settings-card">
+    <view class="settings-summary" bindtap="onToggleSettings">
+      <view class="settings-summary-main">
+        <view class="settings-summary-title">导出设置</view>
+        <view class="settings-summary-text">{{settingsSummary}}</view>
+      </view>
+      <view class="settings-toggle">{{settingsOpen ? '收起' : '修改设置'}}</view>
+    </view>
+
+    <view wx:if="{{settingsOpen}}" class="settings-body">
+      <block wx:if="{{!seriesMode}}">
+        <view class="setting-row">
+          <view class="setting-label">模板</view>
+          <view class="seg-grid seg-2">
+            <view
+              wx:for="{{templates}}"
+              wx:key="key"
+              class="seg-item {{template === item.key ? 'active' : ''}}"
+              data-template="{{item.key}}"
+              bindtap="onSelectTemplate"
+            >{{item.name}}</view>
+          </view>
+        </view>
+
+        <view wx:if="{{template === 'owned'}}" class="setting-row">
+          <view class="setting-label">价格</view>
+          <view class="seg-grid seg-2">
+            <view
+              wx:for="{{priceModes}}"
+              wx:key="key"
+              class="seg-item {{priceMode === item.key ? 'active' : ''}}"
+              data-mode="{{item.key}}"
+              bindtap="onSelectPriceMode"
+            >{{item.label}}</view>
+          </view>
+        </view>
+
+        <view class="setting-row">
+          <view class="setting-label">系列</view>
+          <view class="hierarchy-filters">
+            <picker class="h-filter-picker" mode="selector" range="{{yearOptions}}" range-key="label" value="{{yearIndex}}" bindchange="onYearChange">
+              <view class="h-filter {{selectedYear ? 'active' : ''}}">
+                <text class="h-filter-text">{{selectedYear || '全部年份'}}</text>
+                <text class="h-filter-arrow">▾</text>
+              </view>
+            </picker>
+            <picker class="h-filter-picker" mode="selector" range="{{themeOptions}}" range-key="label" value="{{themeIndex}}" bindchange="onThemeChange">
+              <view class="h-filter {{selectedTheme ? 'active' : ''}}">
+                <text class="h-filter-text">{{selectedTheme || '全部主题'}}</text>
+                <text class="h-filter-arrow">▾</text>
+              </view>
+            </picker>
+            <picker class="h-filter-picker" mode="selector" range="{{seriesOptions}}" range-key="label" value="{{seriesIndex}}" bindchange="onSeriesChange">
+              <view class="h-filter {{selectedSeries ? 'active' : ''}}">
+                <text class="h-filter-text">{{selectedSeries || '全部系列'}}</text>
+                <text class="h-filter-arrow">▾</text>
+              </view>
+            </picker>
+          </view>
+        </view>
+      </block>
+
+      <view class="setting-row">
+        <view class="setting-label">排版</view>
+        <view class="seg-grid seg-5">
+          <view
+            wx:for="{{groupModes}}"
+            wx:key="key"
+            class="seg-item {{groupMode === item.key ? 'active' : ''}}"
+            data-mode="{{item.key}}"
+            bindtap="onSelectGroupMode"
+          >{{item.label}}</view>
+        </view>
+      </view>
+
+      <view class="setting-row setting-row-options">
+        <view class="toggle-inline">
+          <text>显示{{seriesMode ? '官方定价' : priceLabel}}</text>
+          <switch checked="{{showPrice && !pureMode}}" disabled="{{pureMode}}" color="#5A4636" bindchange="onTogglePrice" />
+        </view>
+        <view class="toggle-inline">
+          <text>显示昵称</text>
+          <switch checked="{{showNickname}}" color="#5A4636" bindchange="onToggleNickname" />
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <view class="section-head">
+    <text>按类型勾选</text>
+    <text class="muted">点按整类勾选 · 长按拖动调整类型顺序</text>
+  </view>
+  <view class="type-chips {{typeDragKey ? 'type-chips-dragging' : ''}}">
+    <view
+      wx:for="{{typeOptions}}"
+      wx:key="label"
+      class="series-chip type-chip {{item.checked ? 'active' : ''}} {{typeDragKey === item.label ? 'dragging' : ''}} {{item.passed ? 'type-passed' : ''}}"
+      data-key="{{item.label}}"
+      data-label="{{item.label}}"
+      bindtap="onToggleType"
+      bindlongpress="onTypeLongPress"
+    >
+      <block wx:if="{{typeDragKey === item.label}}">松手落点</block>
+      <block wx:else>{{item.label}} {{item.selected}}/{{item.total}}</block>
+    </view>
+  </view>
+
+  <view class="section-head">
+    <text>预览 · {{templateName}}</text>
+    <text class="muted" wx:if="{{selectedCount < visibleRecords.length}}" bindtap="onSelectAll">全选 · 已选 {{selectedCount}}/{{visibleRecords.length}}</text>
+    <text class="muted" wx:else>已选 {{selectedCount}}/{{visibleRecords.length}}</text>
+  </view>
+  <view class="export-hint">
+    {{seriesMode ? '点缩略图或类型取消勾选；长按缩略图拖动，实时预览落点，松手即落在预览位置；拖到上下边缘可滚动。' : '点缩略图右上角取消勾选；长按拖动实时预览落点，松手即落在预览位置；分组时仅在本组内移动。'}}
+  </view>
+
+  <view class="section-card export-preview">
+    <view class="row-between export-head">
+      <view>
+        <view class="export-title">萌物集 · {{templateName}}</view>
+        <view class="muted" style="font-size: 22rpx;">
+          {{showNickname ? '本地用户' : '轻松熊收藏记录'}} · 非官方图鉴工具
+        </view>
+      </view>
+      <view class="badge">预览</view>
+    </view>
+
+    <block wx:if="{{visibleRecords.length}}">
+      <view wx:for="{{groups}}" wx:key="key" class="export-group">
+        <view wx:if="{{item.title}}" class="export-group-title">{{item.title}}</view>
+        <view class="export-grid">
+          <view
+            wx:for="{{item.items}}"
+            wx:for-item="entry"
+            wx:key="key"
+            class="export-tile drag-entry {{entry.selected ? '' : 'off'}} {{dragKey === entry.key ? 'dragging' : ''}} {{entry.dragPassed ? 'drag-passed' : ''}}"
+            data-key="{{entry.key}}"
+            data-group="{{item.key}}"
+            bindlongpress="onTileLongPress"
+          >
+            <view class="export-thumb">
+              <image wx:if="{{entry.image}}" src="{{entry.image}}" mode="aspectFit" lazy-load />
+              <text wx:else class="thumb-text">官图待收录</text>
+              <view class="export-check {{entry.selected ? 'checked' : ''}}" data-key="{{entry.key}}" catchtap="onToggleEntry" catchlongpress="noop">
+                <text wx:if="{{entry.selected}}">✓</text>
+              </view>
+            </view>
+            <view class="export-tile-name">{{entry.name}}</view>
+            <view wx:if="{{showPrice && !pureMode}}" class="export-price-box" catchlongpress="noop">
+              <text class="export-price-label">{{priceLabel}}</text>
+              <input
+                wx:if="{{!seriesMode}}"
+                class="export-price-input"
+                type="digit"
+                maxlength="10"
+                value="{{entry.priceValue}}"
+                placeholder="点击填价"
+                placeholder-class="export-price-placeholder"
+                data-id="{{entry.id}}"
+                data-source="{{entry.source}}"
+                data-field="{{entry.field}}"
+                bindblur="onPriceCommit"
+                bindconfirm="onPriceCommit"
+              />
+              <text wx:else class="export-price-static">{{entry.priceText}}</text>
+            </view>
+          </view>
+        </view>
+      </view>
+
+    </block>
+    <view wx:else class="empty" style="padding: 40rpx 0;">
+      <view>当前筛选没有记录</view>
+    </view>
+
+    <view class="export-note">
+      {{seriesMode ? '官方定价不可修改 · 长图本机生成并带水印' : '价格修改自动保存 · 长图本机生成并带水印'}}
+    </view>
+  </view>
+
+  <view class="order-note export-order-note">
+    {{seriesMode ? '导出图片仅包含该系列的官图与名称；不会上传到服务器，也不会公开展示。请勿将含官方角色图的图片用于商业用途。' : '导出图片仅包含你选择的个人记录；不会上传到服务器，也不会公开展示。请勿将含官方角色图的图片用于商业用途。'}}
+  </view>
+
+  <canvas type="2d" id="exportCanvas" class="export-canvas"></canvas>
+
+  <view class="form-actions">
+    <view class="btn btn-primary {{generating ? 'btn-busy' : ''}}" bindtap="onGenerate">
+      {{generating ? '生成中…' : '生成并保存长图'}}
+    </view>
+    <view class="btn btn-ghost {{generating ? 'btn-busy' : ''}}" bindtap="onPreview">预览长图</view>
+  </view>
+
+  <view
+    wx:if="{{dragKey}}"
+    class="drag-ghost"
+    style="left: {{ghostX}}px; top: {{ghostY}}px;"
+  >
+    <image wx:if="{{ghostImage}}" src="{{ghostImage}}" mode="aspectFit" />
+    <text wx:else class="drag-ghost-text">{{ghostText}}</text>
+  </view>
+
+  <view
+    wx:if="{{typeDragKey}}"
+    class="drag-ghost drag-ghost-type"
+    style="left: {{typeGhostX}}px; top: {{typeGhostY}}px;"
+  >
+    <text class="drag-ghost-text">{{typeDragKey}}</text>
+  </view>
+</view>

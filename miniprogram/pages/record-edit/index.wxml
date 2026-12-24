@@ -1,0 +1,478 @@
+<view wx:if="{{item}}" class="edit-page {{(status === 'owned' || status === 'pending') ? 'edit-page-fill' : ''}} {{keyboardOpen ? 'edit-keyboard' : ''}}">
+  <view class="edit-hero">
+    <view class="edit-thumb">
+      <image wx:if="{{item.image}}" src="{{item.image}}" mode="aspectFit" />
+      <text wx:else class="thumb-text">{{item.character}}</text>
+    </view>
+    <view class="edit-hero-main">
+      <view class="edit-hero-title">{{item.name}}</view>
+      <view class="edit-hero-meta">{{item.itemNo}} · {{item.series}}</view>
+    </view>
+    <text class="status-pill {{statusClass}}">{{statusLabel}}</text>
+  </view>
+
+  <view wx:if="{{!isExisting}}" class="edit-segment">
+    <view
+      class="edit-segment-item {{status === 'pending' ? 'active' : ''}}"
+      data-status="pending"
+      bindtap="onSelectStatus"
+    >待到货</view>
+    <view
+      class="edit-segment-item {{status === 'owned' ? 'active' : ''}}"
+      data-status="owned"
+      bindtap="onSelectStatus"
+    >我拥有</view>
+  </view>
+
+  <view class="edit-card">
+    <block wx:if="{{status === 'wish'}}">
+      <view class="edit-grid">
+        <view class="edit-field">
+          <view class="edit-label">数量</view>
+          <input
+            class="edit-input"
+            type="number"
+            value="{{form.qty}}"
+            data-field="qty"
+            bindinput="onFieldInput"
+            bindfocus="onInputFocus"
+            bindblur="onInputBlur"
+            cursor-spacing="120"
+            placeholder="1"
+            placeholder-class="placeholder"
+          />
+        </view>
+        <view class="edit-field">
+          <view class="edit-label">预算（元）</view>
+          <input
+            class="edit-input"
+            type="digit"
+            value="{{form.budget}}"
+            data-field="budget"
+            bindinput="onFieldInput"
+            bindfocus="onInputFocus"
+            bindblur="onInputBlur"
+            cursor-spacing="120"
+            placeholder="例如 220"
+            placeholder-class="placeholder"
+          />
+        </view>
+      </view>
+      <view class="edit-field edit-field-last">
+        <view class="edit-label">优先级</view>
+        <picker
+          mode="selector"
+          range="{{priorityOptions}}"
+          value="{{priorityIndex}}"
+          data-field="priority"
+          bindchange="onPickOption"
+        >
+          <view class="edit-picker">{{form.priority || '普通'}} ▾</view>
+        </picker>
+      </view>
+    </block>
+
+    <block wx:if="{{status === 'pending'}}">
+      <view class="edit-grid">
+        <view class="edit-field">
+          <view class="edit-label">数量</view>
+          <input
+            class="edit-input"
+            type="number"
+            value="{{form.qty}}"
+            data-field="qty"
+            bindinput="onFieldInput"
+            bindfocus="onInputFocus"
+            bindblur="onInputBlur"
+            cursor-spacing="120"
+            placeholder="1"
+            placeholder-class="placeholder"
+          />
+        </view>
+        <view class="edit-field">
+          <view class="edit-label">预计总价（元）</view>
+          <input
+            class="edit-input"
+            type="digit"
+            value="{{form.total}}"
+            data-field="total"
+            bindinput="onFieldInput"
+            bindfocus="onInputFocus"
+            bindblur="onInputBlur"
+            cursor-spacing="120"
+            placeholder="商品价，不含运费"
+            placeholder-class="placeholder"
+          />
+        </view>
+        <view class="edit-field">
+          <view class="edit-label">已付商品款（元）</view>
+          <input
+            class="edit-input"
+            type="digit"
+            value="{{form.paid}}"
+            data-field="paid"
+            bindinput="onFieldInput"
+            bindfocus="onInputFocus"
+            bindblur="onInputBlur"
+            cursor-spacing="120"
+            placeholder="留空 = 已付清"
+            placeholder-class="placeholder"
+          />
+        </view>
+        <view class="edit-field">
+          <view class="edit-label">运费（元）</view>
+          <input
+            class="edit-input"
+            type="digit"
+            value="{{form.shipping}}"
+            data-field="shipping"
+            bindinput="onFieldInput"
+            bindfocus="onInputFocus"
+            bindblur="onInputBlur"
+            cursor-spacing="120"
+            placeholder="0"
+            placeholder-class="placeholder"
+          />
+        </view>
+      </view>
+
+      <view class="edit-calc">
+        <view class="edit-calc-line">
+          <view class="edit-calc-item">
+            <text class="edit-calc-label">商品总价</text>
+            <text class="edit-calc-value">{{pendingCalc.priceText}}</text>
+          </view>
+          <view wx:if="{{pendingCalc.state === 'partial'}}" class="edit-calc-item">
+            <text class="edit-calc-label">待付尾款</text>
+            <text class="edit-calc-value edit-calc-balance">{{pendingCalc.balanceText}}</text>
+          </view>
+          <view wx:elif="{{pendingCalc.state === 'settled'}}" class="edit-calc-settled">已付清</view>
+          <text class="edit-info" catchtap="onPendingRule">i</text>
+        </view>
+        <view wx:if="{{pendingCalc.breakdownText}}" class="edit-calc-note">{{pendingCalc.breakdownText}}</view>
+      </view>
+
+      <view class="edit-grid">
+        <view class="edit-field">
+          <view class="edit-label">预计发货日</view>
+          <picker
+            mode="date"
+            value="{{form.expectedShipDate}}"
+            data-field="expectedShipDate"
+            bindchange="onDateChange"
+          >
+            <view class="edit-picker {{form.expectedShipDate ? '' : 'edit-picker-empty'}}">{{form.expectedShipDate || '请选择'}} ▾</view>
+          </picker>
+        </view>
+        <view class="edit-field">
+          <view class="edit-label">预计到货日</view>
+          <picker
+            mode="date"
+            value="{{form.expectedArrivalDate}}"
+            data-field="expectedArrivalDate"
+            bindchange="onDateChange"
+          >
+            <view class="edit-picker {{form.expectedArrivalDate ? '' : 'edit-picker-empty'}}">{{form.expectedArrivalDate || '请选择'}} ▾</view>
+          </picker>
+        </view>
+        <view class="edit-field edit-field-wide edit-field-last">
+          <view class="edit-label">卖家 / 渠道</view>
+          <input
+            class="edit-input"
+            value="{{form.seller}}"
+            data-field="seller"
+            bindinput="onFieldInput"
+            bindfocus="onInputFocus"
+            bindblur="onInputBlur"
+            cursor-spacing="120"
+            placeholder="例如 官方旗舰店 / 某卖家"
+            placeholder-class="placeholder"
+          />
+        </view>
+      </view>
+    </block>
+
+    <block wx:if="{{status === 'owned'}}">
+      <view class="edit-grid">
+        <view class="edit-field">
+          <view class="edit-label">数量</view>
+          <input
+            class="edit-input"
+            type="number"
+            value="{{form.qty}}"
+            data-field="qty"
+            bindinput="onFieldInput"
+            bindfocus="onInputFocus"
+            bindblur="onInputBlur"
+            cursor-spacing="120"
+            placeholder="1"
+            placeholder-class="placeholder"
+          />
+        </view>
+        <view class="edit-field">
+          <view class="edit-label">入手日期</view>
+          <picker
+            mode="date"
+            value="{{form.acquiredDate}}"
+            data-field="acquiredDate"
+            bindchange="onDateChange"
+          >
+            <view class="edit-picker {{form.acquiredDate ? '' : 'edit-picker-empty'}}">{{form.acquiredDate || '请选择'}} ▾</view>
+          </picker>
+        </view>
+        <view class="edit-field">
+          <view class="edit-label">入手价（元）</view>
+          <input
+            class="edit-input"
+            type="digit"
+            value="{{form.price}}"
+            data-field="price"
+            bindinput="onFieldInput"
+            bindfocus="onInputFocus"
+            bindblur="onInputBlur"
+            cursor-spacing="120"
+            placeholder="商品价格"
+            placeholder-class="placeholder"
+          />
+        </view>
+        <view class="edit-field">
+          <view class="edit-label">运费（元）</view>
+          <input
+            class="edit-input"
+            type="digit"
+            value="{{form.shipping}}"
+            data-field="shipping"
+            bindinput="onFieldInput"
+            bindfocus="onInputFocus"
+            bindblur="onInputBlur"
+            cursor-spacing="120"
+            placeholder="0"
+            placeholder-class="placeholder"
+          />
+        </view>
+        <view class="edit-field edit-field-wide edit-field-last">
+          <view class="edit-label">想售价（元）</view>
+          <input
+            class="edit-input"
+            type="digit"
+            value="{{form.askingPrice}}"
+            data-field="askingPrice"
+            bindinput="onFieldInput"
+            bindfocus="onInputFocus"
+            bindblur="onInputBlur"
+            cursor-spacing="120"
+            placeholder="用于导出"
+            placeholder-class="placeholder"
+          />
+        </view>
+      </view>
+
+      <view class="edit-option-block">
+        <view class="edit-label">渠道</view>
+        <view class="edit-chip-row">
+          <view
+            wx:for="{{channelOptions}}"
+            wx:key="*this"
+            class="edit-chip {{(item === '未选择' ? !form.channel : form.channel === item) ? 'active' : ''}}"
+            data-field="channel"
+            data-value="{{item}}"
+            bindtap="onSelectOption"
+          >{{item}}</view>
+        </view>
+      </view>
+
+      <view class="edit-option-block">
+        <view class="edit-label">品相</view>
+        <view class="edit-chip-row">
+          <view
+            wx:for="{{conditionOptions}}"
+            wx:key="*this"
+            class="edit-chip {{form.condition === item ? 'active' : ''}}"
+            data-field="condition"
+            data-value="{{item}}"
+            bindtap="onSelectOption"
+          >{{item}}</view>
+        </view>
+      </view>
+
+      <view class="edit-option-block">
+        <view class="edit-label">吊牌状态</view>
+        <view class="edit-chip-row">
+          <view
+            wx:for="{{tagOptions}}"
+            wx:key="*this"
+            class="edit-chip {{form.tagStatus === item ? 'active' : ''}}"
+            data-field="tagStatus"
+            data-value="{{item}}"
+            bindtap="onSelectOption"
+          >{{item}}</view>
+        </view>
+      </view>
+    </block>
+
+    <block wx:if="{{status === 'sold'}}">
+      <view class="edit-grid">
+        <view class="edit-field">
+          <view class="edit-label">数量</view>
+          <input
+            class="edit-input"
+            type="number"
+            value="{{form.qty}}"
+            data-field="qty"
+            bindinput="onFieldInput"
+            bindfocus="onInputFocus"
+            bindblur="onInputBlur"
+            cursor-spacing="120"
+            placeholder="1"
+            placeholder-class="placeholder"
+          />
+        </view>
+        <view class="edit-field">
+          <view class="edit-label">售出日期</view>
+          <picker
+            mode="date"
+            value="{{form.soldDate}}"
+            data-field="soldDate"
+            bindchange="onDateChange"
+          >
+            <view class="edit-picker {{form.soldDate ? '' : 'edit-picker-empty'}}">{{form.soldDate || '请选择'}} ▾</view>
+          </picker>
+        </view>
+        <view class="edit-field">
+          <view class="edit-label">售出价（元）</view>
+          <input
+            class="edit-input"
+            type="digit"
+            value="{{form.price}}"
+            data-field="price"
+            bindinput="onFieldInput"
+            bindfocus="onInputFocus"
+            bindblur="onInputBlur"
+            cursor-spacing="120"
+            placeholder="实际售出金额"
+            placeholder-class="placeholder"
+          />
+        </view>
+        <view class="edit-field">
+          <view class="edit-label">成本价（元）</view>
+          <input
+            class="edit-input"
+            type="digit"
+            value="{{form.cost}}"
+            data-field="cost"
+            bindinput="onFieldInput"
+            bindfocus="onInputFocus"
+            bindblur="onInputBlur"
+            cursor-spacing="120"
+            placeholder="用于计算盈亏"
+            placeholder-class="placeholder"
+          />
+        </view>
+      </view>
+      <view class="edit-field edit-field-last">
+        <view class="edit-label">平台</view>
+        <input
+          class="edit-input"
+          value="{{form.platform}}"
+          data-field="platform"
+          bindinput="onFieldInput"
+          bindfocus="onInputFocus"
+          bindblur="onInputBlur"
+          cursor-spacing="120"
+          placeholder="例如 闲鱼 / 线下"
+          placeholder-class="placeholder"
+        />
+      </view>
+    </block>
+
+    <view class="edit-attach-row">
+      <view
+        wx:if="{{status === 'owned'}}"
+        class="edit-attach-btn"
+        data-type="rating"
+        bindtap="onOpenSheet"
+      >
+        <text class="edit-attach-label">私人评分</text>
+        <text class="edit-attach-value">{{ratingText}}</text>
+      </view>
+      <view
+        wx:if="{{status === 'owned'}}"
+        class="edit-attach-btn"
+        data-type="privateNote"
+        bindtap="onOpenSheet"
+      >
+        <text class="edit-attach-label">私人笔记</text>
+        <text class="edit-attach-value">{{privateNoteText}}</text>
+      </view>
+      <view class="edit-attach-btn" data-type="note" bindtap="onOpenSheet">
+        <text class="edit-attach-label">备注</text>
+        <text class="edit-attach-value">{{noteText}}</text>
+      </view>
+    </view>
+  </view>
+
+  <view wx:if="{{!keyboardOpen}}" class="edit-action-bar">
+    <view wx:if="{{isExisting}}" class="edit-bar-delete" bindtap="onDelete">删除</view>
+    <view class="btn btn-primary edit-bar-save" bindtap="onSave">保存记录</view>
+    <view
+      wx:if="{{isExisting && status === 'wish'}}"
+      class="btn btn-ghost edit-bar-advance"
+      bindtap="onAdvanceMenu"
+    >更新状态</view>
+    <view
+      wx:if="{{isExisting && status === 'pending'}}"
+      class="btn btn-ghost edit-bar-advance"
+      data-to="owned"
+      bindtap="onAdvance"
+    >确认到货</view>
+    <view
+      wx:if="{{isExisting && status === 'owned'}}"
+      class="btn btn-ghost edit-bar-advance"
+      data-to="sold"
+      bindtap="onAdvance"
+    >标记卖出</view>
+  </view>
+
+  <view wx:if="{{sheetType}}" class="sheet-layer">
+    <view class="sheet-mask" bindtap="onCloseSheet" catchtouchmove="noop"></view>
+    <view class="sheet-panel">
+      <view class="sheet-head">
+        <text class="sheet-title">{{sheetTitle}}</text>
+        <text class="sheet-cancel" bindtap="onCloseSheet">取消</text>
+      </view>
+
+      <block wx:if="{{sheetType === 'rating'}}">
+        <view class="sheet-stars">
+          <view
+            wx:for="{{stars}}"
+            wx:key="*this"
+            class="sheet-star {{sheetRating >= item ? 'on' : ''}}"
+            data-value="{{item}}"
+            bindtap="onSheetRating"
+          >★</view>
+        </view>
+        <view class="sheet-hint">{{sheetRating ? sheetRating + ' / 5 星' : '未评分'}}</view>
+      </block>
+      <block wx:else>
+        <textarea
+          class="sheet-textarea"
+          fixed="{{true}}"
+          show-confirm-bar="{{false}}"
+          cursor-spacing="120"
+          value="{{sheetValue}}"
+          bindinput="onSheetInput"
+          maxlength="{{sheetMax}}"
+          placeholder="{{sheetPlaceholder}}"
+          placeholder-class="placeholder"
+          focus="{{true}}"
+        />
+        <view class="sheet-count">{{sheetValue.length}} / {{sheetMax}}</view>
+      </block>
+
+      <view class="sheet-actions">
+        <view class="btn btn-ghost sheet-clear" bindtap="onSheetClear">清除</view>
+        <view class="btn btn-primary sheet-save" bindtap="onSheetSave">保存</view>
+      </view>
+    </view>
+  </view>
+</view>

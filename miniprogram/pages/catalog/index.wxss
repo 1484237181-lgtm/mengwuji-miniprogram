@@ -1,0 +1,187 @@
+/* 四个筛选按钮合成一条整齐的筛选栏，内部用细线分隔 */
+.filter-row {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0;
+  margin: -4rpx 0 24rpx;
+  background: #FFFFFF;
+  border: 1rpx solid #EFE7DC;
+  border-radius: 18rpx;
+  overflow: hidden;
+}
+
+.filter-slot {
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.filter-slot + .filter-slot .filter-cell {
+  border-left: 1rpx solid #F3EEE6;
+}
+
+.filter-row .filter-picker {
+  flex: 1;
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  text-align: center;
+}
+
+/* picker 原生宿主按块级铺满，内部筛选格才能和下方 view 按钮一样居中 */
+.filter-row picker.filter-picker {
+  display: block;
+}
+
+.filter-row picker.filter-picker .filter-cell {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.filter-cell {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 88rpx;
+  padding: 0 4rpx;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  text-align: center;
+}
+
+.filter-cell-label {
+  display: block;
+  flex-shrink: 0;
+  width: 100%;
+  font-size: 17rpx;
+  line-height: 1.15;
+  letter-spacing: 0;
+  color: #B4A696;
+  text-align: center;
+}
+
+.filter-cell-value {
+  display: block;
+  flex: none;
+  width: 100%;
+  max-width: 100%;
+  margin-top: 4rpx;
+  font-size: 21rpx;
+  font-weight: 500;
+  line-height: 1.1;
+  color: #3F3228;
+  text-align: center;
+}
+
+.filter-cell.active {
+  background: transparent;
+  color: #A67C54;
+}
+
+.filter-cell.active .filter-cell-label {
+  color: #B48B62;
+}
+
+.filter-cell.active .filter-cell-value {
+  font-weight: 700;
+}
+
+.filter-indicator {
+  position: absolute;
+  left: 50%;
+  bottom: 9rpx;
+  width: 24rpx;
+  height: 4rpx;
+  margin-left: -12rpx;
+  border-radius: 999rpx;
+  background: transparent;
+}
+
+.filter-indicator.on {
+  background: #A67C54;
+}
+
+.series-filter-chip {
+  display: flex;
+  align-items: center;
+  gap: 10rpx;
+  margin: -8rpx 0 20rpx;
+  padding: 10rpx 16rpx;
+  border-radius: 14rpx;
+  background: #F7F2EA;
+  color: #6B5644;
+  font-size: 22rpx;
+}
+
+.series-filter-chip-label {
+  flex-shrink: 0;
+  font-size: 20rpx;
+  color: #B4A696;
+}
+
+.series-filter-chip-value {
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.series-filter-chip-clear {
+  flex-shrink: 0;
+  width: 36rpx;
+  height: 36rpx;
+  line-height: 32rpx;
+  text-align: center;
+  border-radius: 50%;
+  background: #EFE9DF;
+  color: #8B7C6D;
+  font-size: 26rpx;
+}
+
+/* 图鉴卡片展示名称、系列·年份和价格，拥有 / 卖出收成价格旁的小按钮 */
+.catalog-card .card-body {
+  padding: 16rpx 18rpx 18rpx;
+}
+
+.catalog-card .card-title {
+  min-height: 0;
+  white-space: nowrap;
+  display: block;
+  -webkit-line-clamp: unset;
+  text-overflow: ellipsis;
+}
+
+.catalog-price-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6rpx 8rpx;
+}
+
+.catalog-price-row .quick-btn {
+  margin-left: auto;
+}
+
+.quick-btn {
+  flex: none;
+  height: 40rpx;
+  padding: 0 14rpx;
+  line-height: 40rpx;
+  border-radius: 999rpx;
+  background: #F4EFE7;
+  color: #6B5644;
+  font-size: 19rpx;
+  font-weight: 500;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.quick-btn:active {
+  opacity: 0.7;
+}

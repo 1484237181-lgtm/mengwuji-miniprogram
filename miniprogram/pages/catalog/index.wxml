@@ -1,0 +1,247 @@
+<view class="page">
+  <view class="search">
+    <text class="search-icon">⌕</text>
+    <input
+      class="search-input"
+      value="{{keyword}}"
+      placeholder="搜索商品名、日文名、系列、角色、型番"
+      placeholder-class="placeholder"
+      confirm-type="search"
+      bindinput="onSearch"
+      bindconfirm="onSearchConfirm"
+    />
+    <text wx:if="{{keyword}}" class="muted" bindtap="onClearSearch">清空</text>
+  </view>
+
+  <swiper
+    wx:if="{{slides.length}}"
+    class="home-swiper"
+    indicator-dots
+    autoplay
+    circular
+    interval="4200"
+    duration="420"
+  >
+    <swiper-item wx:for="{{slides}}" wx:key="id">
+      <view class="home-slide" data-kind="{{item.kind}}" data-id="{{item.id}}" bindtap="onSlideTap">
+        <view class="home-slide-media">
+          <image wx:if="{{item.image}}" src="{{item.image}}" mode="aspectFit" />
+          <text wx:else class="thumb-text">图片待补</text>
+        </view>
+        <view class="home-slide-caption">
+          <text class="slide-tag">{{item.tag}}</text>
+          <view class="flex1">
+            <view class="home-slide-title">{{item.title}}</view>
+            <view class="home-slide-sub">{{item.subtitle}}</view>
+          </view>
+          <text class="muted">›</text>
+        </view>
+      </view>
+    </swiper-item>
+  </swiper>
+
+  <view class="avatar-row character-bar">
+    <view
+      wx:for="{{characters}}"
+      wx:key="name"
+      class="avatar-item {{character === item.name ? 'active' : ''}}"
+      data-name="{{item.name}}"
+      aria-label="{{item.label}}"
+      bindtap="onSelectCharacter"
+    >
+      <view class="avatar-icon">
+        <block wx:if="{{item.avatar}}">
+          <image
+            class="avatar-img"
+            src="{{item.avatar}}"
+            mode="aspectFit"
+            data-key="{{item.key}}"
+            binderror="onAvatarError"
+          />
+        </block>
+
+        <block wx:else>
+          <view wx:if="{{item.key === 'all'}}" class="avatar-mini-grid">
+            <view class="mini-head mini-brown"></view>
+            <view class="mini-head mini-cream"></view>
+            <view class="mini-head mini-tan"></view>
+            <view class="mini-chick"></view>
+          </view>
+
+          <view wx:elif="{{item.key === 'chick'}}" class="chick-head">
+            <view class="chick-eye left"></view>
+            <view class="chick-eye right"></view>
+            <view class="chick-beak"></view>
+          </view>
+
+          <view wx:else class="bear-wrap">
+            <view class="bear-ear left"></view>
+            <view class="bear-ear right"></view>
+            <view class="bear-head {{item.key}}">
+              <view class="bear-eye left"></view>
+              <view class="bear-eye right"></view>
+              <view class="bear-muzzle">
+                <view class="bear-nose"></view>
+              </view>
+              <view wx:if="{{item.key === 'kori'}}" class="bear-bow"></view>
+            </view>
+          </view>
+        </block>
+      </view>
+    </view>
+  </view>
+
+  <view class="segment ownership-segment">
+    <view
+      wx:for="{{ownershipOptions}}"
+      wx:key="key"
+      class="segment-item {{ownership === item.key ? 'active' : ''}}"
+      data-key="{{item.key}}"
+      bindtap="onSelectOwnership"
+    >{{item.label}}</view>
+  </view>
+
+  <view class="filter-row">
+    <view class="filter-slot">
+      <picker
+        class="filter-picker"
+        mode="selector"
+        range="{{sortOptions}}"
+        value="{{sortIndex}}"
+        data-field="sort"
+        bindchange="onFilterChange"
+      >
+        <view class="filter-cell sort-cell {{sortBy !== 'latest' ? 'active' : ''}}">
+          <text class="filter-cell-label">排序</text>
+          <text class="filter-cell-value">{{sortOptions[sortIndex]}} ▾</text>
+          <view class="filter-indicator {{sortBy !== 'latest' ? 'on' : ''}}"></view>
+        </view>
+      </picker>
+    </view>
+    <view class="filter-slot">
+      <picker
+        class="filter-picker"
+        mode="selector"
+        range="{{yearOptions}}"
+        value="{{yearIndex}}"
+        data-field="year"
+        bindchange="onFilterChange"
+      >
+        <view class="filter-cell {{year !== '全部' ? 'active' : ''}}">
+          <text class="filter-cell-label">年份</text>
+          <text class="filter-cell-value">{{year}} ▾</text>
+          <view class="filter-indicator {{year !== '全部' ? 'on' : ''}}"></view>
+        </view>
+      </picker>
+    </view>
+    <view class="filter-slot">
+      <view class="filter-picker" data-field="character" bindtap="openFilterSheet">
+        <view class="filter-cell {{character !== '全部' ? 'active' : ''}}">
+          <text class="filter-cell-label">角色</text>
+          <text class="filter-cell-value">{{characterLabels[characterIndex]}} ▾</text>
+          <view class="filter-indicator {{character !== '全部' ? 'on' : ''}}"></view>
+        </view>
+      </view>
+    </view>
+    <view class="filter-slot">
+      <view class="filter-picker" data-field="category" bindtap="openFilterSheet">
+        <view class="filter-cell {{category !== '全部' ? 'active' : ''}}">
+          <text class="filter-cell-label">类型</text>
+          <text class="filter-cell-value">{{category}} ▾</text>
+          <view class="filter-indicator {{category !== '全部' ? 'on' : ''}}"></view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <view wx:if="{{series !== '全部'}}" class="series-filter-chip">
+    <text class="series-filter-chip-label">系列</text>
+    <text class="series-filter-chip-value">{{series}}</text>
+    <text class="series-filter-chip-clear" bindtap="onClearSeriesFilter">×</text>
+  </view>
+
+  <view id="all-items" class="section-head">
+    <text>全部单品</text>
+    <view class="section-head-right">
+      <text class="muted">{{total}} 条</text>
+      <text wx:if="{{hasFilter}}" class="filter-reset" bindtap="onResetFilters">重置</text>
+    </view>
+  </view>
+
+  <view wx:if="{{items.length}}" class="grid">
+    <view
+      wx:for="{{items}}"
+      wx:key="id"
+      class="card catalog-card {{item.isOwned ? 'card-owned' : ''}}"
+      data-id="{{item.id}}"
+      bindtap="goDetail"
+    >
+      <view class="thumb">
+        <image wx:if="{{item.image}}" src="{{item.image}}" mode="aspectFit" />
+        <text wx:else class="thumb-text">待补单品图</text>
+        <view class="fav-btn" catchtap="onToggleFavorite" data-id="{{item.id}}">
+          <paw-icon active="{{item.isFavorite}}" size="32" />
+        </view>
+        <text wx:if="{{item.isOwned}}" class="flag-owned">我已拥有</text>
+        <text wx:if="{{item.isPending}}" class="flag-pending">✈</text>
+      </view>
+      <view class="card-body">
+        <view class="card-title">{{item.name}}</view>
+        <view class="card-meta">{{item.series}} · {{item.year}}</view>
+        <view class="card-meta catalog-price-row">
+          <text class="price">{{item.priceText}}</text>
+          <text wx:if="{{item.isPlaceholder}}" class="badge badge-demo">待补图</text>
+          <text wx:if="{{item.isDemo}}" class="badge badge-demo">示例</text>
+          <view
+            wx:if="{{!item.isOwned}}"
+            class="quick-btn"
+            data-id="{{item.id}}"
+            catchtap="onQuickOwn"
+          >标记拥有</view>
+          <view
+            wx:else
+            class="quick-btn"
+            data-id="{{item.id}}"
+            catchtap="onQuickSell"
+          >标记卖出</view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <view wx:else class="empty">
+    <view class="empty-title">没有找到条目</view>
+    <view>换个关键词、角色或筛选条件试试</view>
+  </view>
+
+  <view class="footer-note">
+    官方图仅用于商品识别；暂无单品图的条目显示占位卡，不拿系列海报充当单品封面。
+    ✈ 表示该单品已在「待到货」记录中。
+  </view>
+
+  <view wx:if="{{filterSheet}}" class="picker-sheet-layer">
+    <view class="picker-sheet-mask" bindtap="closeFilterSheet" catchtouchmove="noop"></view>
+    <view class="picker-sheet-panel" catchtouchmove="noop">
+      <view class="picker-sheet-head">
+        <text class="picker-sheet-title">{{filterSheetTitle}}</text>
+        <text class="picker-sheet-close" bindtap="closeFilterSheet">取消</text>
+      </view>
+      <scroll-view
+        class="picker-sheet-body"
+        style="height: {{filterSheetHeight}}vh"
+        scroll-y
+      >
+        <view class="picker-sheet-grid">
+          <view
+            wx:for="{{filterSheetOptions}}"
+            wx:key="value"
+            class="picker-sheet-option {{filterSheetValue === item.value ? 'active' : ''}}"
+            data-value="{{item.value}}"
+            bindtap="onPickFilterOption"
+          >{{item.label}}</view>
+        </view>
+      </scroll-view>
+    </view>
+  </view>
+  <back-top visible="{{showBackTop}}" bottom="{{140}}" />
+</view>

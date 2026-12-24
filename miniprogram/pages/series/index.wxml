@@ -1,0 +1,192 @@
+<view wx:if="{{series}}" class="page">
+  <swiper
+    wx:if="{{banners.length}}"
+    class="series-swiper"
+    indicator-dots="{{banners.length > 1}}"
+    autoplay="{{banners.length > 1}}"
+    circular="{{banners.length > 1}}"
+    interval="4200"
+    duration="420"
+  >
+    <swiper-item wx:for="{{banners}}" wx:key="id">
+      <view class="series-slide" data-id="{{item.id}}" bindtap="onBannerTap">
+        <view class="series-slide-media">
+          <image wx:if="{{item.image}}" src="{{item.image}}" mode="aspectFit" />
+          <view wx:else class="series-media-fallback">
+            <paw-icon size="76" />
+          </view>
+        </view>
+        <view class="series-slide-caption">
+          <view class="home-slide-title">{{item.title}}</view>
+          <view class="home-slide-sub">{{item.subtitle}}</view>
+        </view>
+      </view>
+    </swiper-item>
+  </swiper>
+
+  <view wx:else class="series-hero">
+    <view class="series-hero-fallback">
+      <paw-icon size="96" />
+    </view>
+  </view>
+
+  <view class="current-topic">
+    <text class="current-topic-kicker">当前系列</text>
+    <text class="current-topic-name">{{displayTitle}}</text>
+    <text wx:if="{{displaySub && displaySub !== displayTitle}}" class="current-topic-ja">{{displaySub}}</text>
+  </view>
+
+  <view class="lottery-meta">
+    <view wx:if="{{seriesInfo.type}}" class="lottery-row">
+      <text class="lottery-kicker">类型</text>
+      <text class="lottery-value">{{seriesInfo.type}}</text>
+    </view>
+    <view wx:if="{{seriesInfo.year}}" class="lottery-row">
+      <text class="lottery-kicker">年份</text>
+      <text class="lottery-value">{{seriesInfo.year}}</text>
+    </view>
+    <view wx:if="{{seriesInfo.part}}" class="lottery-row">
+      <text class="lottery-kicker">弹数</text>
+      <text class="lottery-value">{{seriesInfo.part}}</text>
+    </view>
+    <view wx:if="{{seriesThemes.length}}" class="lottery-row">
+      <text class="lottery-kicker">主题</text>
+      <view class="lottery-value theme-links">
+        <text
+          wx:for="{{seriesThemes}}"
+          wx:key="*this"
+          class="theme-link"
+          data-theme="{{item}}"
+          bindtap="goTheme"
+        >{{item}} ›</text>
+      </view>
+    </view>
+    <view class="lottery-progress">
+      <view class="bar-head">
+        <text>收集进度</text>
+        <text>{{collectionProgress.text}} · {{collectionProgress.percent}}%</text>
+      </view>
+      <view class="bar">
+        <view class="bar-fill" style="width: {{collectionProgress.percent}}%;"></view>
+      </view>
+    </view>
+  </view>
+
+  <scroll-view wx:if="{{years.length && !isLottery}}" class="year-nav" scroll-x>
+    <text class="year-nav-label">年份</text>
+    <view
+      wx:for="{{years}}"
+      wx:key="*this"
+      class="year-chip"
+    >{{item}}</view>
+  </scroll-view>
+
+  <view class="search" style="margin-top: 20rpx;">
+    <text class="search-icon">⌕</text>
+    <input
+      class="search-input"
+      value="{{keyword}}"
+      placeholder="在「{{displayTitle}}」内搜索"
+      placeholder-class="placeholder"
+      confirm-type="search"
+      bindinput="onSearch"
+    />
+    <text wx:if="{{keyword}}" class="muted" bindtap="onClearSearch">清空</text>
+  </view>
+
+  <scroll-view class="chips filter-chips" scroll-x>
+    <view class="filter-picker" data-field="character" bindtap="openFilterSheet">
+      <view class="chip {{character !== '全部' ? 'active' : ''}}">角色 · {{characterOptions[characterIndex]}} ▾</view>
+    </view>
+    <view class="filter-picker" data-field="category" bindtap="openFilterSheet">
+      <view class="chip {{category !== '全部' ? 'active' : ''}}">类型 · {{category}} ▾</view>
+    </view>
+    <view wx:if="{{hasFilter}}" class="chip" bindtap="onResetFilters">重置</view>
+  </scroll-view>
+
+  <view class="row-between" style="margin: 4rpx 0 12rpx;">
+    <text class="muted" style="font-size: 22rpx;">整个系列默认全部导出，可逐条或按类型取消</text>
+    <view class="chip" bindtap="onExportSeries">导出系列图</view>
+  </view>
+
+  <view class="section-head">
+    <text>系列单品</text>
+    <text class="muted">{{total}} 件 · {{groupModeText}}</text>
+  </view>
+
+  <block wx:if="{{itemGroups.length}}">
+    <view
+      wx:for="{{itemGroups}}"
+      wx:key="key"
+      id="{{item.anchor}}"
+      class="year-group"
+    >
+      <view class="year-head">
+        <text>{{item.label}}</text>
+        <text class="muted">{{item.metaText}}</text>
+      </view>
+      <view class="grid">
+        <view
+          wx:for="{{item.items}}"
+          wx:for-item="entry"
+          wx:key="id"
+          class="card {{entry.isOwned ? 'card-owned' : ''}}"
+          data-id="{{entry.id}}"
+          bindtap="goDetail"
+        >
+          <view class="thumb">
+            <image wx:if="{{entry.image}}" src="{{entry.image}}" mode="aspectFit" />
+            <text wx:else class="thumb-text">待补单品图</text>
+            <view class="fav-btn" catchtap="onToggleFavorite" data-id="{{entry.id}}">
+              <paw-icon active="{{entry.isFavorite}}" size="32" />
+            </view>
+            <text wx:if="{{entry.isOwned}}" class="flag-owned">我已拥有</text>
+            <text wx:if="{{entry.isPending}}" class="flag-pending">✈</text>
+          </view>
+          <view class="card-body">
+            <view class="card-title">{{entry.name}}</view>
+            <view class="card-meta">{{entry.category}} · {{entry.year}}</view>
+            <view class="card-meta">
+              <text class="price">{{entry.priceText}}</text>
+              <text wx:if="{{entry.isPlaceholder}}" class="badge badge-demo" style="margin-left: 8rpx;">待补图</text>
+            </view>
+          </view>
+        </view>
+      </view>
+    </view>
+  </block>
+
+  <view wx:else class="empty">
+    <view class="empty-title">没有匹配的单品</view>
+    <view>换个关键词或筛选条件试试</view>
+  </view>
+
+  <view wx:if="{{isLottery}}" class="footer-note">
+    抽赏线与赏级由后台人工填写；缺少赏级的单品归入「其他赏级」。筛选只作用于当前系列。✈ 表示该单品已在「待到货」记录中。
+  </view>
+  <view wx:else class="footer-note">
+    顶部轮播展示当前系列最近上新的单品；单品按类型分组。筛选只作用于当前系列。✈ 表示该单品已在「待到货」记录中。
+  </view>
+
+  <view wx:if="{{filterSheet}}" class="picker-sheet-layer">
+    <view class="picker-sheet-mask" bindtap="closeFilterSheet" catchtouchmove="noop"></view>
+    <view class="picker-sheet-panel">
+      <view class="picker-sheet-head">
+        <text class="picker-sheet-title">{{filterSheetTitle}}</text>
+        <text class="picker-sheet-close" bindtap="closeFilterSheet">取消</text>
+      </view>
+      <scroll-view class="picker-sheet-body" scroll-y>
+        <view class="picker-sheet-grid">
+          <view
+            wx:for="{{filterSheetOptions}}"
+            wx:key="value"
+            class="picker-sheet-option {{filterSheetValue === item.value ? 'active' : ''}}"
+            data-value="{{item.value}}"
+            bindtap="onPickFilterOption"
+          >{{item.label}}</view>
+        </view>
+      </scroll-view>
+    </view>
+  </view>
+  <back-top visible="{{showBackTop}}" bottom="{{48}}" />
+</view>

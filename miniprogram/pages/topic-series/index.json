@@ -1,0 +1,6 @@
+{
+  "usingComponents": {
+    "paw-icon": "/components/paw-icon/index",
+    "back-top": "/components/back-top/index"
+  }
+}

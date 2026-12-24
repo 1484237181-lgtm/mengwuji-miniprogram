@@ -1,0 +1,90 @@
+<view class="page">
+  <view class="section-head">
+    <text>显示</text>
+  </view>
+  <view class="section-card">
+    <view class="toggle-row">
+      <view>
+        <view>纯净模式</view>
+        <view class="muted" style="font-size: 22rpx;">隐藏所有金额，适合截图分享</view>
+      </view>
+      <switch checked="{{pureMode}}" color="#5A4636" bindchange="onTogglePureMode" />
+    </view>
+  </view>
+
+  <view class="section-head">
+    <text>数据</text>
+    <text class="muted">当前 {{recordCount}} 条</text>
+  </view>
+  <view class="menu">
+    <view wx:if="{{!isOfficial}}" class="menu-item" bindtap="onResetDemo">
+      <text>恢复 4 条示例记录</text>
+      <text class="menu-arrow">›</text>
+    </view>
+    <view class="menu-item" bindtap="onClearRecords">
+      <text style="color: #B5654A;">清空全部记录</text>
+      <text class="menu-arrow">›</text>
+    </view>
+  </view>
+  <view class="order-note mt16">
+    数据存储说明：你的收藏记录、收藏夹、预算、私人评分、私人笔记、自定义物品等个人数据只保存在本机微信本地存储中，不会上传到 COS 或任何服务器。更换设备、卸载小程序、清除微信缓存或清除小程序存储后，这些数据会丢失且无法找回。COS 仅托管公开图鉴资料（系列、单品、公开图片等），不包含你的个人数据。
+  </view>
+
+  <view class="section-head">
+    <text>协议与说明</text>
+  </view>
+  <view class="menu">
+    <view class="menu-item" data-type="about" bindtap="goLegal">
+      <text>关于萌物集</text>
+      <text class="menu-arrow">›</text>
+    </view>
+    <view class="menu-item" data-type="privacy" bindtap="goLegal">
+      <text>隐私政策</text>
+      <text class="menu-arrow">›</text>
+    </view>
+    <view class="menu-item" data-type="terms" bindtap="goLegal">
+      <text>用户协议</text>
+      <text class="menu-arrow">›</text>
+    </view>
+    <view class="menu-item" data-type="disclaimer" bindtap="goLegal">
+      <text>免责声明</text>
+      <text class="menu-arrow">›</text>
+    </view>
+    <view class="menu-item" data-type="copyright" bindtap="goLegal">
+      <text>版权投诉</text>
+      <text class="menu-arrow">›</text>
+    </view>
+  </view>
+
+  <view class="section-head">
+    <text>运行状态</text>
+  </view>
+  <view class="info-card">
+    <view class="info-row">
+      <text class="info-label">版本</text>
+      <text class="info-value">v{{version}} 原型</text>
+    </view>
+    <view class="info-row">
+      <text class="info-label">数据来源</text>
+      <text class="info-value">{{catalogSource}}</text>
+    </view>
+    <view class="info-row">
+      <text class="info-label">云开发</text>
+      <text class="info-value">{{useMock ? '未启用' : '已启用'}}</text>
+    </view>
+  </view>
+
+  <view class="section-head">
+    <text>维护</text>
+  </view>
+  <view class="menu">
+    <view class="menu-item" bindtap="goAdmin">
+      <text>内容管理（管理员）</text>
+      <text class="menu-arrow">›</text>
+    </view>
+  </view>
+
+  <view class="footer-note">
+    萌物集是个人开发的非官方工具，与 San-X 无隶属关系。
+  </view>
+</view>
